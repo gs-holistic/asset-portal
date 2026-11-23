@@ -335,6 +335,7 @@ window.PORTAL_I18N.da = {
     "Typography": "Typografi",
     "Use “Download all” to get these from Dropbox": "Brug »Download alt« for at hente dem fra Dropbox",
     "View on site": "Se på webstedet",
+    "View {color} on site": "Se {color} på webstedet",
     "Viewer is taking too long — downloading instead": "Fremviseren er for længe om det — downloader i stedet",
     "Watch": "Se",
     "What’s In the Box?": "Hvad er der i æsken?",

@@ -1071,8 +1071,11 @@ window.PORTAL_COLORWAYS = {
   // Hydout: Black + the Khalifa Kush x G Pen collab (Hub, 2026-11-20). Each color
   // ships in its own 10-pack POP display. The first entry is the base color.
   "Hydout": [
-    { color: "Black",        hex: "#1d1d1f", sku: "GHO-001-AOZZ", upc: "811736029254", popSku: "GHO-001-AOZZ-Inner Pack", popUpc: "10811736029251", name: "G Pen Hydout — Black" },
-    { color: "Khalifa Kush", hex: "#F2CF1D", sku: "GHO-001-APKK", upc: "811736029735", popSku: "GHO-001-APKK-Inner Pack", popUpc: "20811736029739", name: "Khalifa Kush x G Pen Hydout — Black & Yellow" },
+    { color: "Black",        hex: "#1d1d1f", sku: "GHO-001-AOZZ", upc: "811736029254", popSku: "GHO-001-AOZZ-Inner Pack", popUpc: "10811736029251", name: "G Pen Hydout — Black",
+      productUrl: "https://www.gpen.com/products/g-pen-hydout" },
+    { color: "Khalifa Kush", hex: "#F2CF1D", sku: "GHO-001-APKK", upc: "811736029735", popSku: "GHO-001-APKK-Inner Pack", popUpc: "20811736029739", name: "Khalifa Kush x G Pen Hydout — Black & Yellow",
+      // Own product page (live on gpen.com 2026-11-23). "View on site" follows the color switch.
+      productUrl: "https://gpen.com/products/khalifa-kush-x-g-pen-hydout-black-yellow-translucent" },
   ],
   // Dash II: each color has its own 10-pack POP display (popSku per card).
   "Dash II Retro Collection": [

@@ -335,6 +335,7 @@ window.PORTAL_I18N.sv = {
     "Typography": "Typografi",
     "Use “Download all” to get these from Dropbox": "Använd ”Ladda ner allt” för att hämta dem från Dropbox",
     "View on site": "Visa på webbplatsen",
+    "View {color} on site": "Visa {color} på webbplatsen",
     "Viewer is taking too long — downloading instead": "Visaren tar för lång tid — laddar ner i stället",
     "Watch": "Titta på",
     "What’s In the Box?": "Vad ingår?",

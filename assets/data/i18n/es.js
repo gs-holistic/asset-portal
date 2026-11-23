@@ -333,6 +333,7 @@ window.PORTAL_I18N.es = {
     "Typography": "Tipografía",
     "Use “Download all” to get these from Dropbox": "Use “Descargar todo” para obtenerlos desde Dropbox",
     "View on site": "Ver en el sitio",
+    "View {color} on site": "Ver {color} en el sitio",
     "Viewer is taking too long — downloading instead": "El visor está tardando demasiado — se descargará en su lugar",
     "Watch": "Ver",
     "What’s In the Box?": "¿Qué incluye la caja?",

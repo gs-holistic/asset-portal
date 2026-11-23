@@ -26,7 +26,7 @@
   var LANGS = { en: "English", es: "Español", de: "Deutsch", it: "Italiano", fr: "Français", pt: "Português (Brasil)",
                 sv: "Svenska", pl: "Polski", da: "Dansk" };
   function isLang(l) { return Object.prototype.hasOwnProperty.call(LANGS, l); }
-  var LANG_VER = "20261120a";   // bump with the other asset tokens
+  var LANG_VER = "20261123a";   // bump with the other asset tokens
   // Load a language pack once. English is a no-op (it IS the source).
   var _langLoading = {};
   function loadLangPack(l, cb) {
@@ -3110,6 +3110,7 @@
         '<div class="cway-codes">' + code("SKU", w.sku) + code("UPC", w.upc) +
           (w.popSku ? code(tr("POP SKU"), w.popSku) : "") +
           (w.popUpc ? code(tr("POP UPC"), w.popUpc) : "") + "</div>" +
+        (w.productUrl ? '<a class="cway-link" href="' + escapeHTML(w.productUrl) + '" target="_blank" rel="noopener noreferrer">' + icon("link") + " " + tr("View on site") + "</a>" : "") +
       "</div>";
     }).join("");
     return '<div class="section-head cways-head"><h2>' + tr(/collection/i.test(p.name) ? "Collection Colorways" : "Colorways") + '</h2>' +
@@ -3194,6 +3195,23 @@
       (parts.some(function (x) { return !x.msrp || x.msrp[state.region] == null; })
         ? '<p class="pkg-note">' + icon("info") + " " + tr("— = not on the {region} price list.").replace("{region}", tr(R.name)) + "</p>" : "");
   }
+  // "View on site": a colorway with its own product page (Hydout: Khalifa Kush)
+  // follows the page's color switch. One color picked → that color's page; all
+  // colors → the base page plus one button per colorway page.
+  function siteLinksHTML(p, info) {
+    var btn = function (url, label) {
+      return '<a class="btn ghost sm" href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">' + icon("link") + " " + label + "</a>";
+    };
+    var ways = ((window.PORTAL_FOLDER_VARIANTS || {})[p.name] || []).length ? ((window.PORTAL_COLORWAYS || {})[p.name] || []) : [];
+    var own_ = ways.filter(function (w) { return w.productUrl; });
+    if (!own_.length) return info.productUrl ? btn(info.productUrl, tr("View on site")) : "";
+    var pick = ways.filter(function (w) { return w.color === colorPick[p.name]; })[0];
+    if (pick) { var u = pick.productUrl || info.productUrl; return u ? btn(u, tr("View on site")) : ""; }
+    return (info.productUrl ? btn(info.productUrl, tr("View {color} on site").replace("{color}", tr(ways[0].color))) : "") +
+      own_.filter(function (w) { return w !== ways[0]; }).map(function (w) {
+        return btn(w.productUrl, tr("View {color} on site").replace("{color}", tr(w.color)));
+      }).join("");
+  }
   // MSRP / warranty facts + FAQ/site CTAs (sits in the hero info column).
   function overviewFactsHTML(p) {
     var info = infoOf(p);
@@ -3215,7 +3233,7 @@
     var ctas =
       (manual ? '<a class="btn ghost sm" href="' + escapeHTML(manual) + '" target="_blank" rel="noopener noreferrer">' + icon("file") + " " + tr("Product Manual") + "</a>" : "") +
       (faq ? '<a class="btn ghost sm" href="' + faq + '" target="_blank" rel="noopener noreferrer">' + icon("info") + " " + tr("Product FAQs") + "</a>" : "") +
-      (info.productUrl ? '<a class="btn ghost sm" href="' + info.productUrl + '" target="_blank" rel="noopener noreferrer">' + icon("link") + " " + tr("View on site") + "</a>" : "");
+      siteLinksHTML(p, info);
     if (!factItems && !ctas) return "";
     return '<div class="ov-facts">' +
       (factItems ? '<div class="ov-fact-group">' + factItems + "</div>" : "") +
