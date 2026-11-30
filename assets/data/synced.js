@@ -3928,9 +3928,9 @@ window.PORTAL_SYNCED = {
           "name": "Grinder Unboxing Sept",
           "type": "video",
           "format": "MP4",
-          "url": "https://www.dropbox.com/scl/fi/83aph72vu1ryz0o91pjpu/Grinder-Unboxing-Sept.mp4?rlkey=c2kiwo2mjqpar540jeqd7yob3&dl=0",
-          "thumb": "assets/synced/slim-3-piece-grinder/ec0c3d73fdef788d5c93aeb4d0e0569fccb813dd61cedf5df30bfa3723ccce2c.jpg",
-          "thumbS": "assets/synced/slim-3-piece-grinder/ec0c3d73fdef788d5c93aeb4d0e0569fccb813dd61cedf5df30bfa3723ccce2c-s.jpg",
+          "url": "https://www.dropbox.com/scl/fi/t8zmqqx9abvz4ccnwj6p9/Grinder-Unboxing-Sept.mp4?rlkey=yrixyat4ffcad0of8w7prezjg&dl=0",
+          "thumb": "assets/synced/slim-3-piece-grinder/65f3db3dfa8aedbe00b1d1ea267a5b10fb5ac58bf02f13da2478fe02dba8eafd.jpg",
+          "thumbS": "assets/synced/slim-3-piece-grinder/65f3db3dfa8aedbe00b1d1ea267a5b10fb5ac58bf02f13da2478fe02dba8eafd-s.jpg",
           "file": null
         },
         {
@@ -4163,7 +4163,7 @@ window.PORTAL_SYNCED = {
       "In Store Marketing Materials": "https://www.dropbox.com/scl/fo/eiroju8uf0q8ntzldvhh8/AChK_rv3bd7FHjp8YymEX5M?rlkey=eu289oru99vvqr8ucia5ba8jq&dl=1",
       "UGC Videos": "https://www.dropbox.com/scl/fo/3juvd5kglchxn6i4l14rr/ADq-xqFwZLgkBZVyzwlwJiY?rlkey=2983drldxo785ws5lvvhzjyqm&dl=1"
     },
-    "updated": "2026-10-21"
+    "updated": "2026-11-30"
   },
   "510 Original": {
     "folders": {
