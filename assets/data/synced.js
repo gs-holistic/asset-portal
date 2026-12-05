@@ -1501,6 +1501,64 @@ window.PORTAL_SYNCED = {
           "file": null
         }
       ],
+      "Social Videos": [
+        {
+          "name": "Brian Green Dash II B",
+          "type": "video",
+          "format": "MP4",
+          "url": "https://www.dropbox.com/scl/fi/6mbo32ifec8qyd124py65/Brian-Green-Dash-II-B.mp4?rlkey=kxm8sau3aaubf63lxgt0m5jne&dl=0",
+          "thumb": "assets/synced/dash-ii-retro/71f59952e5b8ceb29ce725c673422ea508c50dde15affda12893c92b751e1363.jpg",
+          "thumbS": "assets/synced/dash-ii-retro/71f59952e5b8ceb29ce725c673422ea508c50dde15affda12893c92b751e1363-s.jpg",
+          "file": null
+        },
+        {
+          "name": "Brian Retro Dash II A",
+          "type": "video",
+          "format": "MP4",
+          "url": "https://www.dropbox.com/scl/fi/o9mhi4uc3k4pnchz4c947/Brian-Retro-Dash-II-A.mp4?rlkey=g5cdxzmbnlyc2tmc0qxgtvj6i&dl=0",
+          "thumb": "assets/synced/dash-ii-retro/940911dbaaf07eaeaa5abd919c253e1d98bdb02258c5cc22b61ba92fc75fa13e.jpg",
+          "thumbS": "assets/synced/dash-ii-retro/940911dbaaf07eaeaa5abd919c253e1d98bdb02258c5cc22b61ba92fc75fa13e-s.jpg",
+          "file": null
+        },
+        {
+          "name": "Maya Green Dash II",
+          "type": "video",
+          "format": "MP4",
+          "url": "https://www.dropbox.com/scl/fi/dc8u16lf0rdgciiaqfae9/Maya-Green-Dash-II.mp4?rlkey=w4byzyns3r2w51yn2s3tyfnkg&dl=0",
+          "thumb": "assets/synced/dash-ii-retro/65df2c7543e3a855a1dfb8c1c3b7bcbeba525782b6c104de622efd6a3623b9e1.jpg",
+          "thumbS": "assets/synced/dash-ii-retro/65df2c7543e3a855a1dfb8c1c3b7bcbeba525782b6c104de622efd6a3623b9e1-s.jpg",
+          "file": null
+        },
+        {
+          "name": "Maya Purple Dash II B",
+          "type": "video",
+          "format": "MP4",
+          "url": "https://www.dropbox.com/scl/fi/2tl8ecks8r97eby7p4o83/Maya-Purple-Dash-II-B.mp4?rlkey=azw1oraqhzda8jv5dtp4co58r&dl=0",
+          "thumb": "assets/synced/dash-ii-retro/772135822179e81e43e61e53ae53edfddb74230ed92c5b18710a8b8651e6833d.jpg",
+          "thumbS": "assets/synced/dash-ii-retro/772135822179e81e43e61e53ae53edfddb74230ed92c5b18710a8b8651e6833d-s.jpg",
+          "file": null
+        },
+        {
+          "name": "Retro Dash II Launch Reels",
+          "type": "video",
+          "format": "MP4",
+          "url": "https://www.dropbox.com/scl/fi/3f9t3yjfqa5ozgk06ryso/Retro-Dash-II-Launch-Reels.mp4?rlkey=77y6d76xhj107vkqlcq9io79l&dl=0",
+          "thumb": "assets/synced/dash-ii-retro/7daeecc09c8447047cfced876c724032fd56d6f9583a0f0a99ff058db8eff01e.jpg",
+          "thumbS": "assets/synced/dash-ii-retro/7daeecc09c8447047cfced876c724032fd56d6f9583a0f0a99ff058db8eff01e-s.jpg",
+          "file": null
+        }
+      ],
+      "TV Screen Videos": [
+        {
+          "name": "Retro Dash II Launch Horizontal",
+          "type": "video",
+          "format": "MP4",
+          "url": "https://www.dropbox.com/scl/fi/mt8d36jaiixxtocwa28i0/Retro-Dash-II-Launch-Horizontal.mp4?rlkey=7niudmzqwt96ddqizdv3xp9og&dl=0",
+          "thumb": "assets/synced/dash-ii-retro/926be6bd89216ecc16082cfa77b6c714111f5d5d61cc98f19500d9dec8c10ade.jpg",
+          "thumbS": "assets/synced/dash-ii-retro/926be6bd89216ecc16082cfa77b6c714111f5d5d61cc98f19500d9dec8c10ade-s.jpg",
+          "file": null
+        }
+      ],
       "Packaging": [
         {
           "name": "Green Retro Dash II Display Transparent Front",
@@ -1690,10 +1748,12 @@ window.PORTAL_SYNCED = {
     "folderLinks": {
       "Product Photos": "https://www.dropbox.com/scl/fo/yj5v2klst1h5dzgl748n5/ABLIlJG19T83i6MmOa1RLVY?rlkey=93lz0p402hxl4hgbtlhwdeeqs&dl=1",
       "Lifestyle Photos": "https://www.dropbox.com/scl/fo/6ox1edzqo9oaim7hxhvrg/AL_WVtMQgXZc8kLp16AssQM?rlkey=jwhxpi18qqx8m2kudxpvs9fzn&dl=1",
+      "Social Videos": "https://www.dropbox.com/scl/fo/33buvtxlynhtt40rpt6o1/AL7P6vq5KvCKehll-kqg9Do?rlkey=w4g0q35o9ozzhwfd4dwppg5uj&dl=1",
+      "TV Screen Videos": "https://www.dropbox.com/scl/fo/a9asy0h6mr45yuzioeify/AOu4PsvOyhrNa7LUaJvgJjw?rlkey=38rcn77tf5yyke54j7fa82o3w&dl=1",
       "Packaging": "https://www.dropbox.com/scl/fo/pqnuhyasshlcp1yr9dar1/AG6DHyH-eE_TJhWj1qXVLJw?rlkey=0ikz54dv61m1jnw5z96bnyhnn&dl=1",
       "Accessories": "https://www.dropbox.com/scl/fo/j0psj8tcaa5h79xyhj0p5/AGN5SFKa02pFQhogGl9nI60?rlkey=9ak6o1zingsyjybeem8cpn19z&dl=1"
     },
-    "updated": "2026-11-13"
+    "updated": "2026-12-05"
   },
   "Micro II": {
     "folders": {
