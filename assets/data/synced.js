@@ -3456,6 +3456,15 @@ window.PORTAL_SYNCED = {
           "file": null
         },
         {
+          "name": "Emmylovebud micro II Dec",
+          "type": "video",
+          "format": "MP4",
+          "url": "https://www.dropbox.com/scl/fi/pblq3y1jk9a0au1lh85r8/Emmylovebud-micro-II-Dec.mp4?rlkey=vnib8ppd44tkne9whtgqh32be&dl=0",
+          "thumb": "assets/synced/micro-ii/a9637b16f20259d84e7a8fe5451dc82ea42bbb6f7a19ff8a50b25d394ff5909c.jpg",
+          "thumbS": "assets/synced/micro-ii/a9637b16f20259d84e7a8fe5451dc82ea42bbb6f7a19ff8a50b25d394ff5909c-s.jpg",
+          "file": null
+        },
+        {
           "name": "highwithkay Micro II Sept",
           "type": "video",
           "format": "MP4",
@@ -3732,7 +3741,7 @@ window.PORTAL_SYNCED = {
       "UGC Videos": "https://www.dropbox.com/scl/fo/urvini9ktpj70lajmdi7m/ADgh9jVSGzmpuaYZHebibj0?rlkey=jgkiorvg1ghy8anucm8dus18r&dl=1",
       "Accessories": "https://www.dropbox.com/scl/fo/omjgtqqxhcvnk0segj7ti/AMZdzRUaT2qfFeJfYnTl3ak?rlkey=wt0v44p9fmytb3faysh486d63&dl=1"
     },
-    "updated": "2026-11-13"
+    "updated": "2026-12-07"
   },
   "Slim 3-Piece Grinder": {
     "folders": {
