@@ -1503,6 +1503,15 @@ window.PORTAL_SYNCED = {
       ],
       "Social Videos": [
         {
+          "name": "Brian GIF Green Dash II Exhale",
+          "type": "video",
+          "format": "MP4",
+          "url": "https://www.dropbox.com/scl/fi/zx0pkzlv6lul2v403arif/Brian-GIF-Green-Dash-II-Exhale.mp4?rlkey=3ezrj67kp85rtf7c89ic2ru9l&dl=0",
+          "thumb": "assets/synced/dash-ii-retro/a4a8e147a9a443b1b59194eaf91e9e3e6090c9b328ad7e1a243e3242434a4970.jpg",
+          "thumbS": "assets/synced/dash-ii-retro/a4a8e147a9a443b1b59194eaf91e9e3e6090c9b328ad7e1a243e3242434a4970-s.jpg",
+          "file": null
+        },
+        {
           "name": "Brian Green Dash II B",
           "type": "video",
           "format": "MP4",
@@ -1753,7 +1762,7 @@ window.PORTAL_SYNCED = {
       "Packaging": "https://www.dropbox.com/scl/fo/pqnuhyasshlcp1yr9dar1/AG6DHyH-eE_TJhWj1qXVLJw?rlkey=0ikz54dv61m1jnw5z96bnyhnn&dl=1",
       "Accessories": "https://www.dropbox.com/scl/fo/j0psj8tcaa5h79xyhj0p5/AGN5SFKa02pFQhogGl9nI60?rlkey=9ak6o1zingsyjybeem8cpn19z&dl=1"
     },
-    "updated": "2026-12-05"
+    "updated": "2026-12-11"
   },
   "Micro II": {
     "folders": {
