@@ -4024,9 +4024,9 @@ window.PORTAL_SYNCED = {
           "name": "Macro Grinder A",
           "type": "video",
           "format": "MP4",
-          "url": "https://www.dropbox.com/scl/fi/i21uwqj52c2iz0qgn4h6k/Macro-Grinder-A.mp4?rlkey=mhbjcwdcao3pz5bw8apg49ege&dl=0",
-          "thumb": "assets/synced/slim-3-piece-grinder/bc71251da6e1bbffeaa4f4e1e284b55b38738acd2295bf7d0ddbc5374a9db73f.jpg",
-          "thumbS": "assets/synced/slim-3-piece-grinder/bc71251da6e1bbffeaa4f4e1e284b55b38738acd2295bf7d0ddbc5374a9db73f-s.jpg",
+          "url": "https://www.dropbox.com/scl/fi/fiy5zqpnx9swe7uz7mb7q/Macro-Grinder-A.mp4?rlkey=iz6szd87o2kbr2jglvu24foa7&dl=0",
+          "thumb": "assets/synced/slim-3-piece-grinder/caa5525f6cbbf30d42b307dfd56b4bc07dee065dcf92ef430faafd6f2017fa7c.jpg",
+          "thumbS": "assets/synced/slim-3-piece-grinder/caa5525f6cbbf30d42b307dfd56b4bc07dee065dcf92ef430faafd6f2017fa7c-s.jpg",
           "file": null
         }
       ],
@@ -4241,7 +4241,7 @@ window.PORTAL_SYNCED = {
       "In Store Marketing Materials": "https://www.dropbox.com/scl/fo/eiroju8uf0q8ntzldvhh8/AChK_rv3bd7FHjp8YymEX5M?rlkey=eu289oru99vvqr8ucia5ba8jq&dl=1",
       "UGC Videos": "https://www.dropbox.com/scl/fo/3juvd5kglchxn6i4l14rr/ADq-xqFwZLgkBZVyzwlwJiY?rlkey=2983drldxo785ws5lvvhzjyqm&dl=1"
     },
-    "updated": "2026-11-30"
+    "updated": "2026-12-15"
   },
   "510 Original": {
     "folders": {
