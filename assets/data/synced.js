@@ -1530,6 +1530,15 @@ window.PORTAL_SYNCED = {
           "file": null
         },
         {
+          "name": "Green Dash II Pack A",
+          "type": "video",
+          "format": "MP4",
+          "url": "https://www.dropbox.com/scl/fi/vxbxyrnjox58hfqmbow9c/Green-Dash-II-Pack-A.mp4?rlkey=apmbsxao67c8vlgi32mz2b50w&dl=0",
+          "thumb": "assets/synced/dash-ii-retro/23ff3dfc5bb34da98cd2a221c091ff1632739889516b41d2b7f77910e5138cf8.jpg",
+          "thumbS": "assets/synced/dash-ii-retro/23ff3dfc5bb34da98cd2a221c091ff1632739889516b41d2b7f77910e5138cf8-s.jpg",
+          "file": null
+        },
+        {
           "name": "Maya Green Dash II",
           "type": "video",
           "format": "MP4",
@@ -1762,7 +1771,7 @@ window.PORTAL_SYNCED = {
       "Packaging": "https://www.dropbox.com/scl/fo/pqnuhyasshlcp1yr9dar1/AG6DHyH-eE_TJhWj1qXVLJw?rlkey=0ikz54dv61m1jnw5z96bnyhnn&dl=1",
       "Accessories": "https://www.dropbox.com/scl/fo/j0psj8tcaa5h79xyhj0p5/AGN5SFKa02pFQhogGl9nI60?rlkey=9ak6o1zingsyjybeem8cpn19z&dl=1"
     },
-    "updated": "2026-12-11"
+    "updated": "2026-12-23"
   },
   "Micro II": {
     "folders": {
@@ -29852,36 +29861,36 @@ window.PORTAL_SYNCED = {
           "type": "pdf",
           "format": "PDF",
           "url": "https://www.dropbox.com/scl/fi/h1lmm5k3ik8z56hs1u162/G-Pen-Catalog-2026-CAD.pdf?rlkey=advlkzcdfygnbruu5t3fgt90i&dl=0",
-          "thumb": "assets/synced/catalogs/1ca2d7f610543a2bd4a97e73c3b31ecc9e4ad03d0271de79c2f28efb0bad2e78.jpg",
-          "thumbS": "assets/synced/catalogs/1ca2d7f610543a2bd4a97e73c3b31ecc9e4ad03d0271de79c2f28efb0bad2e78-s.jpg",
-          "file": "assets/synced/catalogs/files/1ca2d7f610543a2bd4a97e73c3b31ecc9e4ad03d0271de79c2f28efb0bad2e78.pdf"
+          "thumb": "assets/synced/catalogs/e79758312f8139a63e11541da60f4ac11983cdda4acaa5e41a1e59330f3fc01b.jpg",
+          "thumbS": "assets/synced/catalogs/e79758312f8139a63e11541da60f4ac11983cdda4acaa5e41a1e59330f3fc01b-s.jpg",
+          "file": "assets/synced/catalogs/files/e79758312f8139a63e11541da60f4ac11983cdda4acaa5e41a1e59330f3fc01b.pdf"
         },
         {
           "name": "G Pen Catalog - 2026 - EU",
           "type": "pdf",
           "format": "PDF",
           "url": "https://www.dropbox.com/scl/fi/za4jfjb4yqf3yk1fepzpi/G-Pen-Catalog-2026-EU.pdf?rlkey=24g235or6f796h0g7e8axbabc&dl=0",
-          "thumb": "assets/synced/catalogs/17c3e73715c5f7c2ced631309fe2559c6b559cbe1b66f815c1377d9d774d1575.jpg",
-          "thumbS": "assets/synced/catalogs/17c3e73715c5f7c2ced631309fe2559c6b559cbe1b66f815c1377d9d774d1575-s.jpg",
-          "file": "assets/synced/catalogs/files/17c3e73715c5f7c2ced631309fe2559c6b559cbe1b66f815c1377d9d774d1575.pdf"
+          "thumb": "assets/synced/catalogs/742bd6e3ac07363bf733464376364b0bfa3f809917f0b5a9de82e1dcf37c20aa.jpg",
+          "thumbS": "assets/synced/catalogs/742bd6e3ac07363bf733464376364b0bfa3f809917f0b5a9de82e1dcf37c20aa-s.jpg",
+          "file": "assets/synced/catalogs/files/742bd6e3ac07363bf733464376364b0bfa3f809917f0b5a9de82e1dcf37c20aa.pdf"
         },
         {
           "name": "G Pen Catalog - 2026 - UK",
           "type": "pdf",
           "format": "PDF",
           "url": "https://www.dropbox.com/scl/fi/y876ttnj8tosgaj84j4zu/G-Pen-Catalog-2026-UK.pdf?rlkey=lmcofwv1ygezscnt48xs5wqng&dl=0",
-          "thumb": "assets/synced/catalogs/cbb2482506ebfe9401dadb7b000b2f344cce5766cae1871febc5a522cda0c4f7.jpg",
-          "thumbS": "assets/synced/catalogs/cbb2482506ebfe9401dadb7b000b2f344cce5766cae1871febc5a522cda0c4f7-s.jpg",
-          "file": "assets/synced/catalogs/files/cbb2482506ebfe9401dadb7b000b2f344cce5766cae1871febc5a522cda0c4f7.pdf"
+          "thumb": "assets/synced/catalogs/81d138a9488dd220da378d0000c9d631220e4be78c4f99eb093891099e9b484d.jpg",
+          "thumbS": "assets/synced/catalogs/81d138a9488dd220da378d0000c9d631220e4be78c4f99eb093891099e9b484d-s.jpg",
+          "file": "assets/synced/catalogs/files/81d138a9488dd220da378d0000c9d631220e4be78c4f99eb093891099e9b484d.pdf"
         },
         {
           "name": "G Pen Catalog - 2026",
           "type": "pdf",
           "format": "PDF",
           "url": "https://www.dropbox.com/scl/fi/g1mtnwgzdc253k210nzh7/G-Pen-Catalog-2026.pdf?rlkey=d57iac1n3n4gg4auxecdhnw2g&dl=0",
-          "thumb": "assets/synced/catalogs/8cc8c1b7a156a5e53c1c1155d527acd5ac78c2f33d4e6db3e52ba97038ca65ff.jpg",
-          "thumbS": "assets/synced/catalogs/8cc8c1b7a156a5e53c1c1155d527acd5ac78c2f33d4e6db3e52ba97038ca65ff-s.jpg",
-          "file": "assets/synced/catalogs/files/8cc8c1b7a156a5e53c1c1155d527acd5ac78c2f33d4e6db3e52ba97038ca65ff.pdf"
+          "thumb": "assets/synced/catalogs/95e618f5ff66f0834de1d9d4d05d7887d4467f509ba35f7dc10ca70a43d6aa0c.jpg",
+          "thumbS": "assets/synced/catalogs/95e618f5ff66f0834de1d9d4d05d7887d4467f509ba35f7dc10ca70a43d6aa0c-s.jpg",
+          "file": "assets/synced/catalogs/files/95e618f5ff66f0834de1d9d4d05d7887d4467f509ba35f7dc10ca70a43d6aa0c.pdf"
         }
       ]
     },
@@ -29889,6 +29898,6 @@ window.PORTAL_SYNCED = {
     "folderLinks": {
       "Catalogs": "https://www.dropbox.com/scl/fo/dih80hjue27zsimr49uc7/AMJvOe4GB3SMc_DtFaG_2KY?rlkey=veatg0r4e2nkze7dxkxwwdgnc&dl=1"
     },
-    "updated": "2026-09-23"
+    "updated": "2026-12-23"
   }
 };
