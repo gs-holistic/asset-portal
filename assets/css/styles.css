@@ -92,6 +92,7 @@ a { color: inherit; text-decoration: none; }
   position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; min-width: 214px;
   display: none; padding: 6px; border: 1px solid var(--hair); border-radius: 12px;
   background: var(--paper); box-shadow: 0 14px 38px rgba(15,15,15,0.16);
+  max-height: calc(100vh - 78px); max-height: calc(100dvh - 78px); overflow-y: auto; overscroll-behavior: contain;   /* landscape phones, 400% zoom */
 }
 .langsel.open .langsel-menu { display: block; animation: lm-in 0.13s ease both; }
 @keyframes lm-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
@@ -450,8 +451,9 @@ button.mat-thumb { padding: 0; }
 .highlights li { position: relative; padding-left: 20px; font-size: 14px; line-height: 1.45; }
 .highlights li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
 .ov-facts { display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap; margin-top: 20px; padding: 14px 16px; background: var(--mist); border: 1px solid var(--hair); border-radius: var(--radius); }
-.ov-fact-group { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
-.ov-fact { display: flex; align-items: center; gap: 11px; }
+.ov-fact-group { display: flex; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
+.ov-fact { display: flex; align-items: flex-start; gap: 11px; }
+.ov-fact > svg { margin-top: 2px; }
 .ov-fact svg { width: 20px; height: 20px; stroke: var(--ink); flex: 0 0 auto; }
 .ov-fact-l { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; color: var(--stone-on-mist); }
 .ov-fact-v { font-size: 13px; font-weight: 600; }
@@ -681,7 +683,7 @@ button.pkg-media { width: 100%; border: 0; padding: 0; font: inherit; }
 .fcard-fb svg { width: 48px; height: 48px; }
 .fcard-cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 60px 20px 18px; background: linear-gradient(to top, rgba(10, 10, 10, 0.82) 0%, rgba(10, 10, 10, 0.5) 55%, rgba(10, 10, 10, 0) 100%); }
 .fcard-tx { display: flex; flex-direction: column; gap: 4px; min-width: 0; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35); }
-.fcard-name { font-family: var(--serif); font-size: 24px; font-weight: 800; line-height: 1.1; letter-spacing: -0.015em; }
+.fcard-name { font-family: var(--serif); font-size: 24px; font-weight: 800; line-height: 1.1; letter-spacing: -0.015em; overflow-wrap: anywhere; hyphens: auto; }
 .fcard-c { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.82); }
 .fcard-chev { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); display: flex; align-items: center; justify-content: center; transition: background 0.14s; }
 .fcard-chev svg { width: 18px; height: 18px; transition: transform 0.18s; }
@@ -924,8 +926,8 @@ a.logo-tile { cursor: pointer; }
 .lb-bar .btn.ghost:hover { background: rgba(255, 255, 255, 0.12); }
 .lightbox .lb-close { position: absolute; top: 22px; right: 22px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.12); border: none; display: flex; align-items: center; justify-content: center; }
 .lightbox .lb-close svg { width: 20px; height: 20px; stroke: #fff; }
-.lightbox .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,0.12); border: none; display: none; align-items: center; justify-content: center; }
-.lightbox .lb-nav:hover { background: rgba(255,255,255,0.22); }
+.lightbox .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 46px; height: 46px; border-radius: 50%; background: rgba(10,10,10,0.6); border: 1px solid rgba(255,255,255,0.35); display: none; align-items: center; justify-content: center; }   /* dark, so it shows over a white product photo too */
+.lightbox .lb-nav:hover { background: rgba(10,10,10,0.85); }
 .lightbox .lb-nav svg { width: 22px; height: 22px; stroke: #fff; }
 .lightbox .lb-prev { left: 22px; }
 .lightbox .lb-next { right: 22px; }
@@ -955,7 +957,9 @@ a.logo-tile { cursor: pointer; }
   .hero-brands .nm { font-size: 17px; }
   .hero-logo.gpen { height: 52px; }
   .hero-logo.sg { height: 26px; }
-  .grid { grid-template-columns: repeat(2, 1fr); gap: 13px; }
+  /* minmax(0, …): a bare 1fr column can't shrink below a long one-line category
+     label, which pushed the right-hand cards off the screen (hidden overflow). */
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
   .sku-row { flex-direction: column; align-items: flex-start; gap: 4px; }
   .fpanel { padding: 12px; }
   .fpanel .folder-toolbar { justify-content: flex-start; }
@@ -1089,7 +1093,7 @@ a.logo-tile { cursor: pointer; }
 .sf-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .sf-play svg { width: 22px; height: 22px; fill: #fff; stroke: none; }
 .sf-meta { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.sf-name { font-size: 13.5px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sf-name { font-size: 13.5px; font-weight: 600; color: var(--ink); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }   /* two lines keep the file type in view */
 .sf-sub { font-size: 11.5px; color: var(--stone); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sf-fmt { font-weight: 700; color: var(--stone); }
 .sf-dl { flex: 0 0 auto; width: 34px; height: 34px; border: 1px solid var(--hair); border-radius: 8px; background: var(--paper); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -1153,7 +1157,9 @@ a.logo-tile { cursor: pointer; }
 .box-media img, .pkg-media img { mix-blend-mode: multiply; }
 body.has-selection { padding-bottom: 80px; }   /* the floating bar never hides the footer */
 html:has(body.has-selection) { scroll-padding-bottom: 96px; }
-@media (min-width: 721px) { #catalogs-section, #resources { scroll-margin-top: 70px; } }   /* + the sticky browse bar */
+/* + the sticky browse bar, on the views that show it: Shift+Tab hid the focused
+   control behind it, and section jumps landed under it. */
+@media (min-width: 721px) { html:has(#browse:not([style*="none"])) { scroll-padding-top: 144px; } }
 @media (min-width: 721px) and (max-width: 989px) { .fam-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Header 601–860px: the wordmark and the "Request an asset" label collapse as on
    phones, so nav labels never wrap to two lines (long in fr/pt/sv/da). */
@@ -1182,12 +1188,13 @@ html:has(body.has-selection) { scroll-padding-bottom: 96px; }
 @media (max-width: 600px) {
   .lightbox { background: rgba(10, 10, 10, 0.97); }
   .hero-eyebrow { letter-spacing: 0.18em; text-wrap: balance; }
-  .card-label { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.03em; padding-left: 7px; padding-right: 7px; }
-  .sf-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+  .card-label { white-space: normal; max-width: 100%; overflow-wrap: break-word; hyphens: auto; line-height: 1.25; letter-spacing: 0.03em; padding-left: 7px; padding-right: 7px; }
   .cat-cover.landscape { aspect-ratio: 4 / 3; }
 }
 body.lb-open .toast { bottom: 96px; }   /* clear of the lightbox's Download bar */
-@media (max-width: 480px) { .browse-count { display: none; } }   /* the search box gets the whole row; the count is in the section head */
+/* The search box gets the whole row; the count is in the section head. Hidden from
+   view only: it is the live region that tells a screen reader the result count. */
+@media (max-width: 480px) { .browse-count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
 @media (max-width: 420px) { .fpanel .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
 @media (max-width: 500px) { body.has-selection { padding-bottom: 96px; } }
 @media (hover: none) {
@@ -1197,6 +1204,14 @@ body.lb-open .toast { bottom: 96px; }   /* clear of the lightbox's Download bar 
   .gbar .ga > span { padding: 10px; }
   .langmenu-item { padding: 12px 10px; }
   .foot-link { padding: 12px 0; }
+  .ov-fact-link { display: inline-block; padding: 9px 0; margin: -9px 0; }
+}
+/* Small phones: the file name gets its own line above the copy/download icons
+   (it had 24px next to them). After the (hover: none) rules on purpose. */
+@media (max-width: 420px) {
+  .fpanel .gbar { flex-wrap: wrap; }
+  .fpanel .gbar .gn { flex: 1 1 100%; }
+  .fpanel .gbar .ga { margin-left: auto; }
 }
 
 /* boot guard (see index.html): the shell stays hidden until the first view renders */
@@ -1213,8 +1228,6 @@ main.body:focus { outline: none; }
 
 /* ---- MSRP pricing region: auto-set from the computer's location -------------
    A quiet US · CA · EU switch under the MSRP, only for the odd manual case. */
-.ov-msrp { align-items: flex-start; }
-.ov-msrp > svg { margin-top: 2px; }
 .ov-na { font-weight: 500; color: var(--stone-on-mist); font-size: 12px; }
 .ov-region { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 7px; }
 .ov-region-note { font-size: 11px; color: var(--stone-on-mist); }
@@ -1253,3 +1266,10 @@ main.body:focus { outline: none; }
 .cwseg-b.on .cwseg-dot { box-shadow: 0 0 0 1.5px #fff; }
 .cway-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 12px; font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
 .cway-link svg { width: 14px; height: 14px; }
+
+/* Windows high contrast drops background colors, which is all that marks the chosen
+   option in our switches, and the search box hides its outline. */
+@media (forced-colors: active) {
+  [aria-pressed="true"] { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; }
+  input:focus, textarea:focus { outline: 2px solid Highlight !important; outline-offset: 2px; }
+}
