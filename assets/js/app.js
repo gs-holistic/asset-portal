@@ -26,7 +26,7 @@
   var LANGS = { en: "English", es: "Español", de: "Deutsch", it: "Italiano", fr: "Français", pt: "Português (Brasil)",
                 sv: "Svenska", pl: "Polski", da: "Dansk" };
   function isLang(l) { return Object.prototype.hasOwnProperty.call(LANGS, l); }
-  var LANG_VER = "20261224b";   // bump with the other asset tokens
+  var LANG_VER = "20261224c";   // bump with the other asset tokens
   // Load a language pack once. English is a no-op (it IS the source).
   var _langLoading = {};
   function loadLangPack(l, cb) {
@@ -4282,7 +4282,7 @@
     void el.offsetWidth;
     el.classList.add("page-anim");
   }
-  var DEFAULT_TITLE = "G Pen Brand Assets Portal";
+  var DEFAULT_TITLE = "G Pen Brand Assets Portal | Product Photos, Logos, Catalogs";   // same as <title> in index.html
   // One <h1> per view. The shell's screen-reader-only site name is the home page's
   // heading; every other view renders its own title as <h1> (product name, course
   // name, page name), so the site name steps aside there instead of leaving two

@@ -1,0 +1,273 @@
+#!/usr/bin/env node
+// Deploy-time extras for search engines, AI search and readers without JavaScript.
+//
+//   LASTMOD=YYYY-MM-DD node scripts/build-static.mjs <source dir> <site dir>
+//
+// Writes ONLY into the site dir (_site in deploy-pages.yml), never the repo:
+//   llms.txt, llms-full.txt  product facts for AI search, from assets/data/*.js
+//   index.html               a plain product list inside the empty #all-grid
+//                            (app.js replaces it on its first render)
+//   sitemap.xml              the home URL with a real <lastmod>
+//
+// Each output stands alone. If one cannot be built, this logs a ::warning::,
+// leaves the file that was already copied, and still exits 0: nothing here may
+// block or break a deploy.
+import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+
+const SITE = "https://assets.gpen.com/";
+const BRAND = "gpen";
+const WARRANTY_URL = "https://gpen.com/pages/warranty";
+
+// Facts that are still unsettled, so they are not published here. Remove an
+// entry once it is settled.
+const HOLD_MSRP = ["Slim 3-Piece Grinder"];        // $19.95 or $24.95
+const HOLD_DISPLAY = ["Hydout Retro Collection"];  // display SKU equals the Purple unit's SKU
+const HOLD_VOLTAGES = ["510 Original", "510 Original Retro Collection"];
+// Highlights that contradict confirmed facts: the Melt pairs with the Micro II
+// only, and its listed size does not match its spec sheet.
+const HOLD_HIGHLIGHT = { "Melt Hot Knife": /^works with|^ultra-compact:/i };
+// The official name, where the portal's own product name differs.
+const DISPLAY_NAME = { "Slim 3-Piece Grinder": "G Pen 3-Piece Slim Grinder" };
+
+const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+const text = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
+const escapeHTML = (s) => text(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// Must match slugify() in assets/js/app.js: these are the #gpen/<slug> routes.
+export function slugify(s) {
+  return String(s).toLowerCase().replace(/ü/g, "u").replace(/\+/g, " plus ")
+    .replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+}
+
+export const displayName = (p) => own(DISPLAY_NAME, p.name) ? DISPLAY_NAME[p.name] : "G Pen " + text(p.name).replace(/^G Pen /, "");
+const typeOf = (p) => text(p.type || p.category);
+const portalUrl = (p) => SITE + "#" + BRAND + "/" + slugify(p.name);
+
+// Run the two data files the way the page does and hand back their globals.
+export function loadData(src) {
+  const w = {};
+  w.window = w;
+  vm.createContext(w);
+  for (const f of ["synced.js", "assets.js"]) {
+    const path = join(src, "assets/data", f);
+    vm.runInContext(readFileSync(path, "utf8"), w, { filename: path, timeout: 20000 });
+  }
+  const names = w.PORTAL_CURRENT?.[BRAND];
+  if (!names?.length || !w.PORTAL_PRODUCTS?.length) throw new Error("the product data is empty");
+  const current = names.map((n) => {
+    const p = w.PORTAL_PRODUCTS.find((x) => x.brand === BRAND && x.name === n);
+    if (!p) throw new Error(`PORTAL_CURRENT lists "${n}" but no product has that name`);
+    return p;
+  });
+  const older = w.PORTAL_PRODUCTS.filter((p) => p.brand === BRAND && !p.isLogo && !p.unlisted && !names.includes(p.name));
+  return { w, current, older };
+}
+
+/* ---------------------------------------------------------------- llms files */
+
+export function highlightsOf(p) {
+  const hold = own(HOLD_HIGHLIGHT, p.name) ? HOLD_HIGHLIGHT[p.name] : null;
+  return (p.info?.highlights || []).map(text).map((h) => {
+    if (!HOLD_VOLTAGES.includes(p.name)) return h;
+    // "Three preset voltages (3.2 / 3.6 / 3.8V)" → "Three preset voltages"
+    return text(h.replace(/\s*\([^)]*\dV[^)]*\)/g, "").replace(/\d+(\.\d+)?V\b\s*/g, ""));
+  }).filter((h) => h && !/warranty|dropbox|\bV3\b|\$\d/i.test(h) && !(hold && hold.test(h)));
+}
+
+function msrpOf(p) {
+  const m = p.info?.msrpRegion;
+  if (!m || HOLD_MSRP.includes(p.name)) return "";
+  const f = { US: (n) => `US $${n} USD`, CA: (n) => `Canada $${n} CAD`, EU: (n) => `Europe €${n} EUR` };
+  return Object.keys(f).filter((r) => typeof m[r] === "number").map((r) => f[r](m[r].toFixed(2))).join(", ");
+}
+
+const colorwaysOf = (w, p) => own(w.PORTAL_COLORWAYS, p.name) ? w.PORTAL_COLORWAYS[p.name] : [];
+
+// One entry per sellable unit: each color where the product comes in several.
+function unitsOf(w, p) {
+  const ways = colorwaysOf(w, p);
+  if (ways.length) return ways.map((c) => ({ label: text(c.color), sku: c.sku, upc: c.upc, display: c.popSku, url: c.productUrl }));
+  return p.info?.sku ? [{ label: "", sku: p.info.sku, upc: p.info.upc, display: p.info.popSku }] : [];
+}
+
+function displaysOf(w, p) {
+  if (HOLD_DISPLAY.includes(p.name) || !p.info?.pop) return [];
+  const units = unitsOf(w, p), per = units.filter((u) => u.display);
+  const list = per.length ? per.map((u) => ({ label: u.label, sku: u.display })) : p.info.popSku ? [{ label: "", sku: p.info.popSku }] : [];
+  // A display that shares a unit's SKU is a data mix-up; do not repeat it.
+  return list.filter((d) => !units.some((u) => u.sku === d.sku));
+}
+
+function folderTypes(w, p) {
+  const LABEL = { "E-Comm Render Photos": "Product Photos", "Misc": "Documents", "In Store Marketing Materials": "In-Store Marketing Materials", "In-Store Marketing": "In-Store Marketing Materials" };
+  const colors = own(w.PORTAL_FOLDER_VARIANTS, p.name) ? w.PORTAL_FOLDER_VARIANTS[p.name] : [];
+  const out = [];
+  for (const [folder, files] of Object.entries(p.folders || {})) {
+    if (!files?.length) continue;
+    const color = colors.find((c) => folder.startsWith(c + " / "));
+    const base = color ? folder.slice(color.length + 3) : folder;
+    const label = /^ugc\b/i.test(base) ? "User Generated Content" : own(LABEL, base) ? LABEL[base] : text(base);
+    if (!out.includes(label)) out.push(label);
+  }
+  return out;
+}
+
+function linksOf(w, p) {
+  const out = [["Portal page with all assets", portalUrl(p)]];
+  const http = (u) => /^https:\/\//.test(u || "") && !/dropbox/i.test(u);
+  const ways = colorwaysOf(w, p).filter((c) => http(c.productUrl));
+  if (ways.length) ways.forEach((c) => out.push([`Product page on gpen.com (${text(c.color)})`, c.productUrl]));
+  else if (http(p.info?.productUrl)) out.push(["Product page on gpen.com", p.info.productUrl]);
+  if (own(w.PORTAL_HELP_PAGES, p.name)) out.push(["How-to guide", w.PORTAL_HELP_SITE + w.PORTAL_HELP_PAGES[p.name] + "/"]);
+  if (own(w.PORTAL_TRAINING_COURSES, p.name)) out.push(["Training course for retail staff", w.PORTAL_TRAINING_SITE + "#/course/" + w.PORTAL_TRAINING_COURSES[p.name]]);
+  return out;
+}
+
+const skuLine = (u) => (u.label ? u.label + " " : "") + u.sku;
+
+function shortEntry(w, p) {
+  const units = unitsOf(w, p), price = msrpOf(p);
+  return `- [${displayName(p)}](${portalUrl(p)}): ${typeOf(p)}.` +
+    (units.length ? ` SKU ${units.map(skuLine).join(", ")}.` : "") +
+    (price ? ` MSRP ${price}.` : "");
+}
+
+function fullEntry(w, p) {
+  const L = [`### ${displayName(p)}`, "", `- Type: ${typeOf(p)}`];
+  const price = msrpOf(p);
+  if (price) L.push(`- MSRP: ${price}`);
+  for (const u of unitsOf(w, p)) L.push(`- SKU${u.label ? ` (${u.label})` : ""}: ${u.sku}${u.upc ? `, UPC ${u.upc}` : ""}`);
+  const pack = /^\d+$/.test(p.info?.innerPack || "") ? `, ${p.info.innerPack} units` : "";
+  for (const d of displaysOf(w, p)) L.push(`- Retail display SKU (${d.label ? d.label + pack : pack.slice(2) || "POP"}): ${d.sku}`);
+  const list = (title, items) => { if (items.length) L.push("", `${title}:`, "", ...items.map((x) => "- " + x)); };
+  list("Highlights", highlightsOf(p));
+  const box = (p.info?.box?.contents || []).map((x) => text(x).replace(/^\*\s*/, ""));
+  const extra = /not included|sold separately/i;
+  list("In the box", box.filter((x) => !extra.test(x)));
+  list("Not in the box", box.filter((x) => extra.test(x)).map((x) => text(x.replace(/\s*not included\s*/i, "").replace(/\s*sold separately/i, " (sold separately)"))));
+  list("Parts sold separately", (p.info?.parts || []).map((x) => `${text(x.name)}: SKU ${x.sku}`));
+  list("Asset folders in the portal", folderTypes(w, p));
+  list("Links", linksOf(w, p).map(([t, u]) => `[${t}](${u})`));
+  return L.join("\n");
+}
+
+function catalogLines(w) {
+  const region = { CAD: "Canada" };
+  return (w.PORTAL_CATALOGS || []).map((c) => {
+    const pdf = /^assets\/[^\s()]+\.pdf$/i.test(c.file || "") ? SITE + c.file : SITE + "#catalog/" + c.slug;
+    const r = text(c.region);
+    return `- [${text(c.title)}${r ? ` (${own(region, r) ? region[r] : r})` : ""}](${pdf})`;
+  });
+}
+
+function resourceLines(w, full) {
+  return [
+    `- [G Pen store](https://gpen.com/): product pages and registration`,
+    `- [Warranty](${w.PORTAL_BRANDS?.[BRAND]?.warrantyUrl || WARRANTY_URL}): current terms for each device`,
+    `- [How-to guides](${w.PORTAL_HELP_SITE}): charge, load, use and clean each device`,
+    `- [G Pen Training](${w.PORTAL_TRAINING_SITE}): product courses for retail staff`,
+    full ? `- [Short version of this file](${SITE}llms.txt)` : `- [Full product details](${SITE}llms-full.txt): highlights, box contents, SKUs, UPCs and asset types for each current product`,
+  ];
+}
+
+export function buildLlms({ w, current, older }, full) {
+  const catalogs = catalogLines(w);
+  const out = [
+    "# G Pen Brand Assets Portal",
+    "",
+    "> The official G Pen portal for retailers, distributors and press: product photos, lifestyle photos, videos, logos, one sheets, catalogs and in-store marketing materials to download, plus SKU, packaging and MSRP details.",
+    "",
+    `The portal is one page at ${SITE}. Product pages are #${BRAND}/<name> routes on it and need JavaScript; this file carries their main facts as text. Assets are for approved partner, press and retail use. Please do not alter logos or product images.`,
+    "",
+    "## Current products",
+    "",
+    full ? current.map((p) => fullEntry(w, p)).join("\n\n") : current.map((p) => shortEntry(w, p)).join("\n"),
+    "",
+    "## Older products",
+    "",
+    `Assets for these are still available on the [older products page](${SITE}#additional/${BRAND}).`,
+    "",
+    ...older.map((p) => `- [${displayName(p)}](${portalUrl(p)}): ${typeOf(p)}`),
+    ...(catalogs.length ? ["", "## Catalogs (PDF)", "", ...catalogs] : []),
+    "",
+    "## More from G Pen",
+    "",
+    ...resourceLines(w, full),
+    "",
+    "Support: +1 833-691-3224, help@gpen.com",
+    "",
+  ].join("\n");
+  // Last check on the finished text, whatever the data held.
+  const bad = /dropbox|\bV3\b|marketing@|undefined|\[object|NaN/i.exec(out);
+  if (bad) throw new Error(`refusing to publish text containing "${bad[0]}"`);
+  return out;
+}
+
+/* ---------------------------------------------------------------- index.html */
+
+const GRID = '<div class="grid" id="all-grid"></div>';
+const BADGE = '<span class="badge" id="count-badge"></span>';
+
+export function buildIndex(html, { current }) {
+  if (html.split(GRID).length !== 2) throw new Error("index.html does not hold exactly one empty #all-grid");
+  const items = current.map((p) => `<li><a href="#${BRAND}/${slugify(p.name)}">${escapeHTML(displayName(p))}</a>: ${escapeHTML(typeOf(p))}</li>`);
+  items.push(`<li><a href="#additional/${BRAND}">Older G Pen products</a></li>`);
+  // Function replacements: a "$" in the text must not be read as a pattern.
+  return html
+    .replace(GRID, () => `<div class="grid" id="all-grid"><ul>${items.join("")}</ul></div>`)
+    .replace(BADGE, () => BADGE.replace("></", `>${current.length} products</`));
+}
+
+/* --------------------------------------------------------------- sitemap.xml */
+
+export function buildSitemap(lastmod, now = new Date()) {
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(lastmod || "") ? new Date(lastmod + "T00:00:00Z") : null;
+  // toISOString round trip: rejects dates that do not exist, like 2026-02-30.
+  if (!d || isNaN(d) || d.toISOString().slice(0, 10) !== lastmod) throw new Error(`"${text(lastmod)}" is not a valid date`);
+  if (d > now) throw new Error(`${lastmod} is in the future`);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${SITE}</loc>
+    <lastmod>${lastmod}</lastmod>
+  </url>
+</urlset>
+`;
+}
+
+/* ---------------------------------------------------------------------- main */
+
+// Write beside the target, then rename: a failed write never leaves half a file.
+function publish(path, body) {
+  const tmp = path + ".tmp";
+  try { writeFileSync(tmp, body); renameSync(tmp, path); } finally { rmSync(tmp, { force: true }); }
+}
+
+export function run(src, site, lastmod, log = console.log) {
+  if (!src || !site || !existsSync(site) || resolve(src) === resolve(site)) {
+    log("::warning::build-static: needs a source dir and a separate, existing site dir; nothing generated");
+    return;
+  }
+  let data, dataError;
+  try { data = loadData(src); } catch (e) { dataError = e; }
+  const need = () => { if (dataError) throw dataError; return data; };
+  const step = (file, make) => {
+    try {
+      publish(join(site, file), make());
+      log(`build-static: wrote ${file}`);
+    } catch (e) {
+      log(`::warning::build-static: ${file} not generated (${text(e?.message || e)}); the site ships without this change`);
+    }
+  };
+  step("llms.txt", () => buildLlms(need(), false));
+  step("llms-full.txt", () => buildLlms(need(), true));
+  step("index.html", () => buildIndex(readFileSync(join(site, "index.html"), "utf8"), need()));
+  step("sitemap.xml", () => buildSitemap(lastmod));
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  run(process.argv[2], process.argv[3], process.env.LASTMOD);
+}

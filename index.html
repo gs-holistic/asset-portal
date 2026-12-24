@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>G Pen Brand Assets Portal</title>
-  <meta name="description" content="Official brand &amp; product asset portal for G Pen. Product photography, lifestyle imagery, logos, video and spec sheets." />
+  <title>G Pen Brand Assets Portal | Product Photos, Logos, Catalogs</title>
+  <meta name="description" content="Download official G Pen product photos, videos, logos, one sheets and catalogs, plus SKU, packaging and MSRP details for retailers, distributors and press." />
   <link rel="canonical" href="https://assets.gpen.com/" />
 
   <!-- Social link previews (shown when the portal URL is shared) -->
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Official G Pen Brand Assets Portal" />
-  <meta property="og:title" content="Official G Pen Brand Assets Portal" />
-  <meta property="og:description" content="Self-serve G Pen brand &amp; product assets: product photography, lifestyle, logos, video and spec sheets — organized by product, ready to download." />
+  <meta property="og:site_name" content="G Pen Brand Assets Portal" />
+  <meta property="og:title" content="G Pen Brand Assets Portal" />
+  <meta property="og:description" content="Download official G Pen product photos, videos, logos, one sheets and catalogs, plus SKU, packaging and MSRP details for retailers, distributors and press." />
   <!-- Live on custom domain assets.gpen.com (served from repo root). -->
   <meta property="og:url" content="https://assets.gpen.com/" />
   <meta property="og:image" content="https://assets.gpen.com/assets/og-card.png?v=20260708b" />
@@ -20,9 +20,44 @@
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:alt" content="G Pen — Official Brand &amp; Product Assets Portal" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Official G Pen Brand Assets Portal" />
-  <meta name="twitter:description" content="Self-serve G Pen brand &amp; product assets, organized by product and ready to download." />
+  <meta name="twitter:title" content="G Pen Brand Assets Portal" />
+  <meta name="twitter:description" content="Download official G Pen product photos, videos, logos, one sheets and catalogs, plus SKU, packaging and MSRP details for retailers, distributors and press." />
   <meta name="twitter:image" content="https://assets.gpen.com/assets/og-card.png?v=20260708b" />
+
+  <!-- Structured data: names the site and its publisher for search engines. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://assets.gpen.com/#website",
+        "name": "G Pen Brand Assets Portal",
+        "url": "https://assets.gpen.com/",
+        "publisher": { "@id": "https://gpen.com/#organization" }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://gpen.com/#organization",
+        "name": "G Pen",
+        "url": "https://gpen.com/",
+        "logo": "https://assets.gpen.com/assets/img/gpen-g-black.png",
+        "sameAs": [
+          "https://www.instagram.com/GPen/",
+          "https://x.com/gpen",
+          "https://www.facebook.com/GrencoScience1",
+          "https://www.youtube.com/user/GrencoScience"
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer service",
+          "telephone": "+1-833-691-3224",
+          "email": "help@gpen.com"
+        }
+      }
+    ]
+  }
+  </script>
 
   <!-- Fonts: Archivo (display + body) — bold, modern sans to match gpen.com.
        Only the weights the CSS actually uses (400–800); Kanit/Lato were unused. -->
@@ -44,7 +79,7 @@
        (layout shift up to 0.9). If a script fails, the page is revealed after 15s; only
        app.js lifts "deep" (which hides the home hero/search on a deep link). -->
   <script>document.documentElement.classList.add("booting");if(location.hash.length>1)document.documentElement.classList.add("deep");setTimeout(function(){document.documentElement.classList.remove("booting")},15000);</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261224b" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261224c" />
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n>Skip to content</a>
@@ -88,10 +123,10 @@
       <span class="langbar-ic" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18Z"/></svg>
       </span>
-      <span class="langbar-txt" id="lang-bar-txt">¿Prefiere ver este portal en español?</span>
+      <span class="langbar-txt" id="lang-bar-txt"></span>
       <span class="langbar-actions">
-        <button type="button" class="langbar-yes" id="lang-bar-yes">Ver en español</button>
-        <button type="button" class="langbar-no" id="lang-bar-no">No, gracias</button>
+        <button type="button" class="langbar-yes" id="lang-bar-yes"></button>
+        <button type="button" class="langbar-no" id="lang-bar-no"></button>
       </span>
     </div>
   </section>
@@ -128,7 +163,7 @@
 
       <div class="section-head" id="home-head">
         <h2 id="all-title">Current products</h2>
-        <span class="badge" id="count-badge">0</span>
+        <span class="badge" id="count-badge"></span>
         <div class="viewmode" id="view-mode" role="group" aria-label="Layout" data-i18n-aria>
           <button class="on" data-layout="grid" aria-pressed="true" title="Grid view" aria-label="Grid view" data-i18n-title data-i18n-aria></button>
           <button data-layout="list" aria-pressed="false" title="List view" aria-label="List view" data-i18n-title data-i18n-aria></button>
@@ -247,7 +282,7 @@
   </button>
 
   <script src="assets/data/synced.js?v=1798132995504"></script>
-  <script src="assets/data/assets.js?v=20261224b"></script>
-  <script src="assets/js/app.js?v=20261224b"></script>
+  <script src="assets/data/assets.js?v=20261224c"></script>
+  <script src="assets/js/app.js?v=20261224c"></script>
 </body>
 </html>

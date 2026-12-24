@@ -10,6 +10,12 @@
   <script>
     (function () {
       var hash = window.location.hash || "";
+      // A portal link typed or pasted without its "#" (/gpen/dash-plus) goes to
+      // that page. The app explains an unknown name itself.
+      var path = window.location.pathname;
+      if (!hash && /^\/(gpen|catalog|additional|materials|locator)(\/|$)/.test(path)) {
+        hash = "#" + path.replace(/^\/+|\/+$/g, "");
+      }
       // Keep ?lang= (and any ?q=) so a translated link to a bad path stays translated.
       window.location.replace("/" + (window.location.search || "") + hash);
     })();

@@ -3,8 +3,8 @@ name: Deploy to Pages
 # Replaces GitHub's legacy branch-based Pages build. Owning the workflow lets us
 # (a) control concurrency and (b) auto-retry GitHub Pages' intermittent
 # "Deployment failed, try again later" API error so a transient hiccup self-heals
-# instead of emailing a failure. The content always ends up published either way;
-# this just stops the noise.
+# instead of emailing a failure. A run is green only when an attempt succeeded or
+# the live site is confirmed to serve this commit (last step).
 on:
   push:
     branches: [main]
@@ -17,6 +17,7 @@ on:
       - "sitemap.xml"
       - "404.html"
       - "apple-touch-icon.png"
+      - "scripts/build-static.mjs"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
   # Publish after the Dropbox sync commits fresh assets (its commit carries
@@ -45,7 +46,9 @@ jobs:
     # cancel-in-progress: false, one run wedged in "waiting" (as happened to the
     # Stündenglass portal for 12 days) would otherwise hold the "pages" group
     # forever while every later deploy queues and is skipped, with no failure.
-    timeout-minutes: 20
+    # 30 covers the longest useful path: three fast failures with their backoffs
+    # (about 14 min), one full 10-minute attempt, and the 4-minute live check.
+    timeout-minutes: 30
     environment:
       name: github-pages
       url: ${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url || steps.deployment.outputs.page_url }}
@@ -63,6 +66,29 @@ jobs:
           [ -f .nojekyll ] && cp .nojekyll _site/.nojekyll || touch _site/.nojekyll
           [ -f CNAME ] && cp CNAME _site/CNAME || true
           for f in robots.txt sitemap.xml 404.html apple-touch-icon.png; do [ -f "$f" ] && cp "$f" _site/; done
+          # The commit being published, and nothing else. The last step reads it
+          # back from the live site.
+          git rev-parse HEAD > _site/version.txt
+
+      # llms.txt, llms-full.txt, the no-JavaScript product list and the sitemap
+      # date, written into _site only. Best effort: on any failure the files
+      # copied above ship as they are.
+      - name: Add search and AI-search files
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Date of the newest commit that touched published content. Asked of the
+          # API because the checkout is shallow and has no history to search.
+          sha=$(cat _site/version.txt)
+          LASTMOD=$(for p in index.html assets; do
+            timeout 30 gh api "repos/${GITHUB_REPOSITORY}/commits?sha=${sha}&path=${p}&per_page=1" \
+              --jq '.[0].commit.committer.date // empty | .[0:10]' || true
+          done | sort | tail -n 1)
+          export LASTMOD
+          timeout 60 node scripts/build-static.mjs . _site \
+            || echo "::warning::build-static.mjs failed; shipping the original files"
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -99,14 +125,13 @@ jobs:
       #  2. Timeout — the deployment sits in `deployment_queued` past the action's
       #     600s cap because GitHub's Pages queue is busy. (Not a size issue: the
       #     artifact was an identical 184MB on runs that finished in 65s and on
-      #     runs that blew past 600s — only the queue wait varied.) The deployment
-      #     is still PENDING; creating another one CANCELS it, which is what broke
-      #     deploys on 2026-08-06 — three attempts, "Deployment cancelled", 11m35s.
+      #     runs that blew past 600s — only the queue wait varied.) The action
+      #     then CANCELS its own deployment, so the content is probably not live.
       #
       # 600000ms is the action's HARD maximum (larger values are clamped), so the
-      # wait cannot be extended — see the verification step after the retry gate.
-      # Only retry a FAST failure; a slow one means the deployment is still
-      # pending, and creating another one cancels it.
+      # wait cannot be extended. A second 10-minute wait in the same busy queue
+      # would only hold the "pages" group longer, so a slow failure is not
+      # retried: the last step asks the live site what really happened.
       - id: t1
         run: echo "start=$(date +%s)" >> "$GITHUB_OUTPUT"
       - id: deploy1
@@ -119,9 +144,9 @@ jobs:
           dur=$(( $(date +%s) - ${{ steps.t1.outputs.start }} ))
           echo "attempt 1 outcome=${{ steps.deploy1.outcome }} after ${dur}s"
           if [ "${{ steps.deploy1.outcome }}" = "failure" ] && [ "$dur" -lt 120 ]; then
-            echo "fast failure — safe to retry"; echo "retry=yes" >> "$GITHUB_OUTPUT"
+            echo "fast failure — retrying"; echo "retry=yes" >> "$GITHUB_OUTPUT"
           else
-            echo "not retrying (success, or a slow failure whose deployment may still be pending)"
+            echo "not retrying (success, or a slow failure)"
             echo "retry=no" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.gate.outputs.retry == 'yes'
@@ -145,9 +170,7 @@ jobs:
         run: |
           dur=$(( $(date +%s) - ${{ steps.t2.outputs.start }} ))
           echo "attempt 2 outcome=${{ steps.deploy2.outcome }} after ${dur}s"
-          # Same rule as attempt 1: only a FAST failure is safe to retry. If this
-          # one timed out instead, its deployment is still pending and another
-          # attempt would cancel it.
+          # Same rule as attempt 1: only a FAST failure is worth a retry.
           if [ "${{ steps.deploy2.outcome }}" = "failure" ] && [ "$dur" -lt 120 ]; then
             echo "attempt 2 also failed fast — backing off further"
             echo "retry=yes" >> "$GITHUB_OUTPUT"
@@ -180,37 +203,34 @@ jobs:
         run: sleep 300
       - id: deployment
         if: steps.gate3.outputs.retry == 'yes'
+        continue-on-error: true   # the live check below decides
         uses: actions/deploy-pages@v4
         with:
           timeout: 600000
-      # actions/deploy-pages caps its own wait at 600s — that is a HARD maximum,
-      # a larger `timeout:` input is silently clamped back down to it. When
-      # GitHub's Pages queue is busy the deployment sits in `deployment_queued`
-      # past that cap, the action aborts with "Timeout reached", and the job
-      # reports failure — but the deployment almost always completes moments
-      # later and the content DOES go live. (Verified 2026-08-06: three
-      # consecutive "failed" runs had all published; live synced.js matched HEAD.)
+      # Every attempt above is continue-on-error, so this step is what turns a
+      # failed run red. It runs whenever NO attempt reported success, whichever
+      # path led here (a skipped attempt's outcome is "skipped").
       #
-      # So don't trust the action's impatience — ask GitHub whether the
-      # deployment actually succeeded, and only fail if it genuinely didn't.
-      - name: Confirm the deployment landed
-        if: steps.gate.outputs.retry == 'no' && steps.deploy1.outcome == 'failure'
-        env:
-          GH_TOKEN: ${{ github.token }}
+      # It asks the live site, not the deployments API: this job's own
+      # github-pages deployment stays "in_progress" until the job ends, so polling
+      # that can never succeed from in here. A cancel can also lose the race with
+      # a deployment that was just finishing, and then the content is live.
+      - name: Confirm the live site serves this commit
+        if: >-
+          steps.deploy1.outcome != 'success' && steps.deploy2.outcome != 'success' &&
+          steps.deploy3.outcome != 'success' && steps.deployment.outcome != 'success'
         run: |
-          echo "deploy-pages gave up waiting; checking whether the deployment completed anyway."
-          for i in $(seq 1 40); do
-            id=$(gh api "repos/${GITHUB_REPOSITORY}/deployments?sha=${GITHUB_SHA}&environment=github-pages" \
-                   --jq '.[0].id // empty' 2>/dev/null)
-            if [ -n "$id" ]; then
-              s=$(gh api "repos/${GITHUB_REPOSITORY}/deployments/$id/statuses" --jq '.[0].state // empty' 2>/dev/null)
-              echo "  deployment $id -> ${s:-pending}"
-              case "$s" in
-                success)          echo "Published."; exit 0 ;;
-                failure|error)    echo "::error::Pages reported the deployment as $s."; exit 1 ;;
-              esac
+          want=$(cat _site/version.txt)
+          url="https://$(cat CNAME)/version.txt"
+          echo "No deploy attempt reported success; checking whether $url serves $want."
+          for i in 1 2 3 4 5 6 7 8; do
+            # A new query string each time, so a cached copy cannot answer.
+            got=$(curl -fsS --max-time 10 -H 'Cache-Control: no-cache' "${url}?run=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${i}" 2>/dev/null | head -c 64 | tr -d '[:space:]') || true
+            if [ -n "$want" ] && [ "$got" = "$want" ]; then
+              echo "Published: the live site serves this commit."; exit 0
             fi
-            sleep 30
+            echo "  check $i: live version is '${got:-unavailable}'"
+            [ "$i" = 8 ] || sleep 20
           done
-          echo "::error::Pages deployment never reported success (20 min past the action timeout)."
+          echo "::error::Not published: no deploy attempt succeeded and the live site does not serve $want. Re-run this workflow."
           exit 1
