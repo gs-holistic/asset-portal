@@ -13,8 +13,13 @@
    Thumbnails are content-addressed (named by Dropbox content_hash) and committed
    under assets/synced/<slug>/, so unchanged files are never re-downloaded.
    Writes window.PORTAL_SYNCED into assets/data/synced.js.
+
+   A product that cannot be read, or that suddenly loses more than half its files,
+   keeps its previous data and the run ends red. After a real large deletion, run
+   the workflow by hand with "allow_shrink" ticked (env ALLOW_SHRINK=true).
+   Tests: node --test scripts/test/dropbox-sync.test.mjs
    ========================================================================== */
-import { writeFileSync, readFileSync, mkdirSync, existsSync, readdirSync, unlinkSync, createWriteStream } from "node:fs";
+import { writeFileSync, readFileSync, mkdirSync, existsSync, readdirSync, unlinkSync, createWriteStream, statSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { Readable } from "node:stream";
@@ -24,9 +29,13 @@ const APP_KEY = process.env.DROPBOX_APP_KEY;
 const APP_SECRET = process.env.DROPBOX_APP_SECRET;
 const REFRESH = process.env.DROPBOX_REFRESH_TOKEN;
 if (!APP_KEY || !APP_SECRET || !REFRESH) {
-  console.error("Missing DROPBOX_* env vars — nothing to sync.");
-  process.exit(0);
+  // In Actions a deleted or misnamed secret arrives as an empty string. Exiting 0
+  // there would look like "no changes" every day while the portal goes stale.
+  const missing = ["DROPBOX_APP_KEY", "DROPBOX_APP_SECRET", "DROPBOX_REFRESH_TOKEN"].filter((k) => !process.env[k]).join(", ");
+  console.error(`${process.env.GITHUB_ACTIONS ? "::error::" : ""}Missing ${missing} — nothing to sync.`);
+  process.exit(process.env.GITHUB_ACTIONS ? 1 : 0);
 }
+const ALLOW_SHRINK = process.env.ALLOW_SHRINK === "true";
 
 // Products to sync: portal product name → its public Dropbox shared-folder link.
 const PRODUCTS = [
@@ -198,35 +207,55 @@ async function rpc(tok, endpoint, body) {
 function backoffMs(attempt) { return Math.min(30000, 1000 * 2 ** (attempt - 1)); }
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
+// Retry for the per-file calls (thumbnail, download, share link). `attemptFn` does
+// one full attempt, body included, and returns the Response. 5xx, 429 and network
+// errors are retried. The last failure is returned (or thrown) as is. These calls
+// run once per file, so the retries share one time budget: during a Dropbox outage
+// the waits would otherwise add up past the job's time limit and lose the whole run.
+const FILE_TRIES = 3;
+const RETRY_BUDGET_MS = 5 * 60 * 1000;
+let retryMs = 0;
+async function withRetry(what, attemptFn) {
+  for (let attempt = 1; ; attempt++) {
+    const started = Date.now();
+    let r = null, err = null;
+    try { r = await attemptFn(); } catch (e) { err = e; }
+    if (r && !(r.status >= 500 || r.status === 429)) return r;
+    if (attempt >= FILE_TRIES || retryMs >= RETRY_BUDGET_MS) {
+      if (err) throw err;
+      return r;
+    }
+    const ra = r ? Number(r.headers.get("retry-after")) : 0;
+    const wait = ra > 0 ? Math.min(30000, ra * 1000) : backoffMs(attempt);
+    if (r && r.body) await r.body.cancel().catch(() => {});
+    console.warn(`  ${what} ${r ? r.status : err.message} — retry ${attempt}/${FILE_TRIES - 1} in ${Math.round(wait / 1000)}s`);
+    await sleep(wait);
+    retryMs += Date.now() - started;
+    if (retryMs >= RETRY_BUDGET_MS) console.error("::warning::Too many failed Dropbox file calls — no more retries for single files in this run");
+  }
+}
+
 // Create (or fetch the existing) direct download link for ONE file, so the portal
 // downloads it straight from Dropbox — nothing large is hosted on GitHub. `id` is
-// the file's Dropbox id ("id:..."). Retries once on rate-limit; returns null on
-// failure (caller falls back to the folder link).
+// the file's Dropbox id ("id:..."). Returns null on failure (caller falls back to
+// the folder link).
 async function sharedFileLink(tok, id) {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const r = await fetch("https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" },
-      body: JSON.stringify({ path: id }),
-    });
-    if (r.ok) return (await r.json()).url;
-    const e = await r.json().catch(() => ({}));
-    const tag = e && e.error && e.error[".tag"];
-    if (tag === "shared_link_already_exists") {
-      const meta = e.error.shared_link_already_exists && e.error.shared_link_already_exists.metadata;
-      if (meta && meta.url) return meta.url;
-      const r2 = await fetch("https://api.dropboxapi.com/2/sharing/list_shared_links", {
-        method: "POST",
-        headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" },
-        body: JSON.stringify({ path: id, direct_only: true }),
-      });
-      if (r2.ok) { const j = await r2.json(); if (j.links && j.links[0]) return j.links[0].url; }
-      return null;
-    }
-    if (r.status === 429) { await new Promise((s) => setTimeout(s, 1500 * (attempt + 1))); continue; }
-    warnOnce("link", "shared link failed " + r.status + ": " + JSON.stringify(e).slice(0, 160));
+  const post = (endpoint, body) => withRetry(endpoint, () => fetch("https://api.dropboxapi.com/2/" + endpoint, {
+    method: "POST",
+    headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  }));
+  const r = await post("sharing/create_shared_link_with_settings", { path: id });
+  if (r.ok) return (await r.json()).url;
+  const e = await r.json().catch(() => ({}));
+  if (e && e.error && e.error[".tag"] === "shared_link_already_exists") {
+    const meta = e.error.shared_link_already_exists && e.error.shared_link_already_exists.metadata;
+    if (meta && meta.url) return meta.url;
+    const r2 = await post("sharing/list_shared_links", { path: id, direct_only: true });
+    if (r2.ok) { const j = await r2.json(); if (j.links && j.links[0]) return j.links[0].url; }
     return null;
   }
+  warnOnce("link", "shared link failed " + r.status + ": " + JSON.stringify(e).slice(0, 160));
   return null;
 }
 
@@ -258,8 +287,13 @@ async function collectDeep(tok, link, base, label) {
   return files;
 }
 
+// Prints the first failure of each kind; the totals are printed at the end.
 let warned = {};
-function warnOnce(key, msg) { if (!warned[key]) { warned[key] = true; console.error(msg); } }
+function warnOnce(key, msg) { if (!warned[key]) console.error(msg); warned[key] = (warned[key] || 0) + 1; }
+
+// A yellow annotation on the run. File names go in here, so escape them the way
+// workflow commands require.
+function annotate(msg) { console.error("::warning::" + msg.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A")); }
 
 // Dropbox passes call parameters in the "Dropbox-API-Arg" HTTP header, which must
 // be ASCII. Filenames often contain non-ASCII (e.g. macOS screenshots use U+202F,
@@ -273,27 +307,44 @@ function apiArg(obj) {
 
 // Dropbox-rendered thumbnail (raster images only) → writes jpeg to outFile.
 async function thumbV2(tok, link, path, outFile) {
-  const r = await fetch("https://content.dropboxapi.com/2/files/get_thumbnail_v2", {
-    method: "POST",
-    headers: {
-      Authorization: "Bearer " + tok,
-      "Dropbox-API-Arg": apiArg({ resource: { ".tag": "link", url: link, path }, format: "jpeg", size: "w640h480", mode: "fitone_bestfit" }),
-    },
+  let jpeg;
+  const r = await withRetry("thumbnail", async () => {
+    const res = await fetch("https://content.dropboxapi.com/2/files/get_thumbnail_v2", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + tok,
+        "Dropbox-API-Arg": apiArg({ resource: { ".tag": "link", url: link, path }, format: "jpeg", size: "w640h480", mode: "fitone_bestfit" }),
+      },
+    });
+    if (res.ok) jpeg = Buffer.from(await res.arrayBuffer());
+    return res;
   });
   if (!r.ok) { warnOnce("thumbV2", "thumbnail failed " + r.status + ": " + (await r.text()).slice(0, 200)); return false; }
-  writeFileSync(outFile, Buffer.from(await r.arrayBuffer()));
+  writeFileSync(outFile, jpeg);
   return true;
 }
 
 // Download a file from the shared link to disk (streamed — safe for big videos).
-async function downloadFile(tok, link, path, outFile) {
-  const r = await fetch("https://content.dropboxapi.com/2/sharing/get_shared_link_file", {
-    method: "POST",
-    headers: { Authorization: "Bearer " + tok, "Dropbox-API-Arg": apiArg({ url: link, path }) },
-  });
-  if (!r.ok) { warnOnce("dl", "download failed " + r.status + ": " + (await r.text()).slice(0, 200)); return false; }
-  await pipeline(Readable.fromWeb(r.body), createWriteStream(outFile));
-  return true;
+// It lands in a .part file and is renamed only once it has the size Dropbox listed,
+// so a dropped connection can never leave a cut-off PDF under its final name.
+async function downloadFile(tok, link, path, outFile, size) {
+  const part = outFile + ".part";
+  try {
+    const r = await withRetry("download", async () => {
+      const res = await fetch("https://content.dropboxapi.com/2/sharing/get_shared_link_file", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + tok, "Dropbox-API-Arg": apiArg({ url: link, path }) },
+      });
+      if (!res.ok) return res;
+      await pipeline(Readable.fromWeb(res.body), createWriteStream(part));
+      const got = statSync(part).size;
+      if (Number.isFinite(size) && got !== size) throw new Error(`incomplete download (${got} of ${size} bytes)`);
+      return res;
+    });
+    if (!r.ok) { warnOnce("dl", "download failed " + r.status + ": " + (await r.text()).slice(0, 200)); return false; }
+    renameSync(part, outFile);
+    return true;
+  } finally { rmSync(part, { force: true }); }
 }
 
 function videoFrame(src, out) {
@@ -386,8 +437,14 @@ for (const p of PRODUCTS) {
   // committed PDFs. Ignore subfolders there instead.
   const subs = p.flat ? [] : top.filter((e) => e[".tag"] === "folder").map((e) => e.name);
   if (p.flat && top.some((e) => e[".tag"] === "folder")) {
-    console.error(`  ! ${p.name}: ignoring subfolder(s) in a flat folder — only root files are synced`);
+    const ignored = top.filter((e) => e[".tag"] === "folder").map((e) => e.name);
+    annotate(`${p.name}: subfolder(s) not read, only files at the top level are published: ${ignored.join(", ")}`);
   }
+  // Files the walk below does not reach. They are only reported, never published
+  // automatically: a deeper folder may hold working files.
+  const looseFiles = (list) => list.filter((e) => e[".tag"] === "file" && !JUNK.test(e.name)).map((e) => e.name);
+  const loose = subs.length ? looseFiles(top) : [];
+  const unread = [];
   // Dropbox id per top-level subfolder — used to mint a per-folder shared link so
   // "Download folder" pulls that whole folder as a .zip (not just the first file).
   const folderId = {};
@@ -432,7 +489,9 @@ for (const p of PRODUCTS) {
       // Walk one nested level (e.g. per-color variant folders under Product Photos)
       // and flatten those files into the parent group, labelled by their folder.
       for (const ss of entries.filter((e) => e[".tag"] === "folder")) {
-        const nested = (await listFolder(tok, p.link, "/" + raw + "/" + ss.name)).filter((e) => e[".tag"] === "file");
+        const inner = await listFolder(tok, p.link, "/" + raw + "/" + ss.name);
+        for (const d of inner) if (d[".tag"] === "folder") unread.push(raw + "/" + ss.name + "/" + d.name);
+        const nested = inner.filter((e) => e[".tag"] === "file");
         for (const nf of nested) {
           nf.relPath = "/" + raw + "/" + ss.name + "/" + nf.name;
           nf.displayName = ss.name + " · " + nf.name.replace(/\.[^.]+$/, "");
@@ -449,6 +508,7 @@ for (const p of PRODUCTS) {
   // nested level flattened), each folder named "<variant> / <canonical name>".
   for (const v of p.variants || []) {
     const vtop = await listFolder(tok, v.link, "");
+    for (const n of looseFiles(vtop)) loose.push(v.name + "/" + n);
     const vsubs = vtop.filter((e) => e[".tag"] === "folder").map((e) => ({ raw: e.name, disp: FOLDER_ALIAS[e.name] || e.name, id: e.id }));
     vsubs.sort((a, b) => {
       var ia = FOLDER_ORDER.indexOf(a.disp), ib = FOLDER_ORDER.indexOf(b.disp);
@@ -467,6 +527,33 @@ for (const p of PRODUCTS) {
   for (const x of p.extra || []) {
     const files = await collectDeep(tok, x.link, "", "");
     folderSpecs.push({ name: x.folder, prefix: "", files, link: x.link, folderLink: x.link });
+  }
+  if (loose.length) annotate(`${p.name}: file(s) not published because they sit outside the subfolders: ${loose.join(", ")}`);
+  if (unread.length) annotate(`${p.name}: folder(s) nested too deep, not read: ${unread.join(", ")}`);
+
+  // Newest file date in the product, so the portal's "updated …" line tracks
+  // Dropbox instead of a hand-set date that never moves.
+  const newest = folderSpecs.flatMap((sp) => sp.files).map((f) => f.server_modified || "").sort().pop() || "";
+
+  // "Product Photos/Accessories" often holds the same files as the product's own
+  // Accessories link. List them once, under Accessories. A file that is only in the
+  // nested folder stays. (An extra link that fails throws above, so nothing is lost.)
+  const extraHashes = new Set(folderSpecs.filter((sp) => sp.folderLink && sp.name === "Accessories")
+    .flatMap((sp) => sp.files).filter((f) => f.content_hash && !JUNK.test(f.name)).map((f) => f.content_hash));
+  if (extraHashes.size) for (const sp of folderSpecs) {
+    if (sp.link) continue;   // only folders inside the product's main link
+    sp.files = sp.files.filter((f) => !(/^\/[^/]+\/accessories\/[^/]+$/i.test(f.relPath || "") && extraHashes.has(f.content_hash)));
+  }
+
+  // A folder that suddenly lists (almost) empty is far more often a moved folder or
+  // a bad listing than a real deletion, and publishing it would blank the product.
+  // Checked before any download, so a refused product leaves no stray files behind.
+  const was = Object.values((previous[p.name] || {}).folders || {}).reduce((n, a) => n + a.length, 0);
+  const now = folderSpecs.reduce((n, sp) => n + sp.files.filter((f) => !JUNK.test(f.name)).length, 0);
+  if ((was > 0 && now === 0) || (was >= 5 && now < was / 2)) {
+    const msg = `file count dropped from ${was} to ${now}`;
+    if (!ALLOW_SHRINK) throw new Error(msg + '. If that is a real deletion, run the "Dropbox sync" workflow by hand with allow_shrink ticked');
+    annotate(`${p.name}: ${msg}, published because allow_shrink is on`);
   }
 
   const filesDir = join(dir, "files");
@@ -501,7 +588,7 @@ for (const p of PRODUCTS) {
         // vector itself is the preview. Everything else is thumbnail-only.
         if (size <= MAX_COMMIT && type !== "video" && (p.commitFiles || type === "vector")) {
           const cf = `${hash}.${e}`;
-          if (!existsSync(join(filesDir, cf))) await downloadFile(tok, L, path, join(filesDir, cf));
+          if (!existsSync(join(filesDir, cf))) await downloadFile(tok, L, path, join(filesDir, cf), f.size);
           if (existsSync(join(filesDir, cf))) { fileRel = `assets/synced/${p.slug}/files/${cf}`; keepFiles.add(cf); }
         }
         const localOrig = fileRel ? join(filesDir, `${hash}.${e}`) : null;
@@ -511,7 +598,7 @@ for (const p of PRODUCTS) {
         if (LIGHT.test(f.name) && type !== "video") {
           const tn = hash + "-lt2.jpg";
           if (!existsSync(join(dir, tn))) {
-            const src = localOrig || (await downloadFile(tok, L, path, tmp + "." + e) ? tmp + "." + e : null);
+            const src = localOrig || (await downloadFile(tok, L, path, tmp + "." + e, f.size) ? tmp + "." + e : null);
             if (src) { grayThumb(src, join(dir, tn), e); if (src === tmp + "." + e) unlinkSync(src); }
           }
           if (existsSync(join(dir, tn))) { thumb = `assets/synced/${p.slug}/${tn}`; keep.add(tn); }
@@ -528,7 +615,7 @@ for (const p of PRODUCTS) {
           // alpha to white, so resize the original with ImageMagick to keep it.
           const tn = hash + "-tr.png";
           if (!existsSync(join(dir, tn))) {
-            const src = (await downloadFile(tok, L, path, tmp + "." + e)) ? tmp + "." + e : null;
+            const src = (await downloadFile(tok, L, path, tmp + "." + e, f.size)) ? tmp + "." + e : null;
             if (src) {
               try { execFileSync("convert", [src + "[0]", "-resize", "640x480>", join(dir, tn)], { stdio: "ignore" }); }
               catch (e2) { warnOnce("pngthumb", "png thumb failed: " + e2.message); }
@@ -543,14 +630,14 @@ for (const p of PRODUCTS) {
         } else if (type === "pdf" || e === "ai") {
           const tn = hash + ".jpg";
           if (!existsSync(join(dir, tn))) {
-            const src = localOrig || (await downloadFile(tok, L, path, tmp + ".pdf") ? tmp + ".pdf" : null);
+            const src = localOrig || (await downloadFile(tok, L, path, tmp + ".pdf", f.size) ? tmp + ".pdf" : null);
             if (src) { pdfFirstPage(src, join(dir, hash)); if (src === tmp + ".pdf") unlinkSync(src); }
           }
           if (existsSync(join(dir, tn))) { thumb = `assets/synced/${p.slug}/${tn}`; keep.add(tn); }
         } else if (type === "video") {
           const tn = hash + ".jpg";
           if (!existsSync(join(dir, tn))) {
-            const src = localOrig || (await downloadFile(tok, L, path, tmp + "." + e) ? tmp + "." + e : null);
+            const src = localOrig || (await downloadFile(tok, L, path, tmp + "." + e, f.size) ? tmp + "." + e : null);
             if (src) { videoFrame(src, join(dir, tn)); if (src === tmp + "." + e) unlinkSync(src); }
           }
           if (existsSync(join(dir, tn))) { thumb = `assets/synced/${p.slug}/${tn}`; keep.add(tn); }
@@ -562,7 +649,7 @@ for (const p of PRODUCTS) {
           if (!/-lt2\.jpg$/.test(thumb) && type !== "video") {
             const tn = hash + "-lt2.jpg";
             if (!existsSync(join(dir, tn))) {
-              const src = localOrig || (await downloadFile(tok, L, path, tmp + "." + e) ? tmp + "." + e : null);
+              const src = localOrig || (await downloadFile(tok, L, path, tmp + "." + e, f.size) ? tmp + "." + e : null);
               if (src) { grayThumb(src, join(dir, tn), e); if (src === tmp + "." + e) unlinkSync(src); }
             }
             if (existsSync(join(dir, tn)) && !isBlank(join(dir, tn), linkCache)) { thumb = `assets/synced/${p.slug}/${tn}`; keep.add(tn); fixed = true; }
@@ -570,6 +657,9 @@ for (const p of PRODUCTS) {
           if (!fixed) thumb = null;
         }
       } catch (err) { warnOnce("gen-" + type, "asset error (" + f.name + "): " + err.message); }
+      // The in-site viewer needs this copy. Outside the try above on purpose: it must
+      // reach the product's catch, which keeps the previous data (nothing pruned yet).
+      if (p.commitFiles && size <= MAX_COMMIT && type !== "video" && !fileRel) throw new Error(`could not download "${f.name}"`);
       let thumbS = null;
       if (thumb && /\.jpg$/.test(thumb)) {
         const sn = smallThumb(dir, thumb.split("/").pop());
@@ -610,10 +700,9 @@ for (const p of PRODUCTS) {
 
   writeFileSync(linkCacheFile, JSON.stringify(linkCache));
 
-  // Newest file date in the product, so the portal's "updated …" line tracks
-  // Dropbox instead of a hand-set date that never moves.
-  const newest = folderSpecs.flatMap((sp) => sp.files).map((f) => f.server_modified || "").sort().pop() || "";
-  synced[p.name] = { folders, dropbox: dlLink(p.link), folderLinks, ...(newest ? { updated: newest.slice(0, 10) } : {}) };
+  // Whole-folder link per colorway variant, whose folder is outside p.link.
+  const variantLinks = Object.fromEntries((p.variants || []).map((v) => [v.name, dlLink(v.link)]));
+  synced[p.name] = { folders, dropbox: dlLink(p.link), folderLinks, ...(p.variants ? { variantLinks } : {}), ...(newest ? { updated: newest.slice(0, 10) } : {}) };
   const total = Object.values(folders).reduce((n, a) => n + a.length, 0);
   const withThumb = Object.values(folders).reduce((n, a) => n + a.filter((x) => x.thumb).length, 0);
   const withLink = Object.values(folders).reduce((n, a) => n + a.filter((x) => /scl\/fi\//.test(x.url)).length, 0);
@@ -629,6 +718,8 @@ for (const p of PRODUCTS) {
 
 writeFileSync("assets/data/synced.js", "window.PORTAL_SYNCED = " + JSON.stringify(synced, null, 2) + ";\n");
 console.log("Wrote assets/data/synced.js");
+const failures = Object.entries(warned).map(([k, n]) => `${k} ${n}`).join(", ");
+if (failures) console.error(`Failures by kind (only the first of each is shown above): ${failures}`);
 // Publish what did sync, then let the workflow fail AFTER committing so a broken
 // link still surfaces as a red run (and an email) instead of silently aging.
 if (skipped.length) {

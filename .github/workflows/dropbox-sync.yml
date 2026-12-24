@@ -2,14 +2,22 @@ name: Dropbox sync
 
 on:
   workflow_dispatch:        # manual "Run sync" button
+    inputs:
+      allow_shrink:
+        description: "Publish even if a product lost more than half its files (only after a real deletion in Dropbox)"
+        type: boolean
+        default: false
   schedule:
-    # Once a day, 10:23 UTC (6:23 AM Eastern / 3:23 AM Pacific), so a workday's
-    # Dropbox uploads are live before stores open. The portal is live and stable, so
-    # hourly was more churn than it was worth (2026-09-25). Anything urgent: run the
-    # sync by hand (workflow_dispatch above, or `gh workflow run "Dropbox sync"`).
+    # Once a day (hourly was more churn than it was worth, 2026-09-25). The time is
+    # a request, not a promise: from 2026-10-18 to 12-24 GitHub started every
+    # scheduled run late, by 2.3 hours at best, 7.5 hours typically and 21.7 hours
+    # at worst. So this asks for 03:23 UTC (10:23 PM Eastern, 7:23 PM Pacific in
+    # winter), after the workday's uploads: with the typical delay it runs around
+    # 6 AM Eastern. Some days will still be later. Anything urgent: run the sync by
+    # hand (workflow_dispatch above, or `gh workflow run "Dropbox sync"`).
     # Off the top of the hour on purpose — GitHub drops scheduled runs under load,
     # and :00 is when load peaks.
-    - cron: "23 10 * * *"
+    - cron: "23 3 * * *"
 
 permissions:
   contents: write
@@ -90,45 +98,57 @@ jobs:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+          ALLOW_SHRINK: ${{ inputs.allow_shrink }}
         run: node scripts/dropbox-sync.mjs
 
       - name: Commit & push if changed
         run: |
           git config user.name "dropbox-sync[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Bump the synced.js cache token so GitHub Pages serves the fresh file —
-          # but only when Dropbox actually changed something. Bumping first made
-          # every run a "change": a commit + full deploy each run, and every
-          # returning visitor re-downloading the 1.2 MB synced.js for nothing.
-          git add -A
-          if ! git diff --cached --quiet; then
-            node -e "const fs=require('fs');let h=fs.readFileSync('index.html','utf8');h=h.replace(/synced\.js\?v=[0-9a-z]+/,'synced.js?v='+Date.now());fs.writeFileSync('index.html',h)"
-            git add -A
-          fi
+          git add -A -- assets/data/synced.js assets/synced
           if git diff --cached --quiet; then
             echo "No changes from Dropbox."
-          else
-            git commit -m "Dropbox sync: refresh assets [skip ci]"
-            # Rebase onto any commits that landed while we were syncing (manual
-            # pushes or an overlapping run) and retry, so the push can't lose a
-            # race and fail the job.
-            for i in 1 2 3 4 5; do
-              if git push; then echo "pushed"; break; fi
-              echo "push rejected (attempt $i) — rebasing and retrying"
-              git pull --rebase --autostash origin main || true
-              sleep 5
-            done
+            exit 0
+          fi
+          # Two commits. The data goes first, without index.html. The synced.js cache
+          # token (so browsers fetch the fresh file) is bumped on top of whatever is
+          # on the branch at that moment: it sits next to the app.js and assets.js
+          # tokens, so a bump made before the rebase conflicts with anyone who
+          # changed those during the sync, and the day's sync was lost.
+          git commit -q -m "Dropbox sync: refresh assets [skip ci]"
+          ok=""
+          for i in 1 2 3 4 5; do
+            [ "$i" = 1 ] || sleep 5
+            if ! git pull --rebase origin "$GITHUB_REF_NAME"; then
+              echo "could not rebase (attempt $i)"
+              git rebase --abort 2>/dev/null || true
+              continue
+            fi
+            data=$(git rev-parse HEAD)
+            node -e "const fs=require('fs');let h=fs.readFileSync('index.html','utf8');h=h.replace(/synced\.js\?v=[0-9a-z]+/,'synced.js?v='+Date.now());fs.writeFileSync('index.html',h)"
+            if git diff --quiet -- index.html; then
+              echo "::warning::No synced.js?v= token found in index.html — returning visitors may see old data"
+            else
+              git commit -q -m "Dropbox sync: bump synced.js cache token [skip ci]" -- index.html
+            fi
+            if git push origin "HEAD:$GITHUB_REF_NAME"; then ok=1; echo "pushed"; break; fi
+            echo "push rejected (attempt $i)"
+            git reset -q --hard "$data"   # drops only the token commit
+          done
+          if [ -z "$ok" ]; then
+            echo "::error::The synced data was never pushed. The next sync redoes the work, or run this one again."
+            exit 1
           fi
 
-      # A product whose Dropbox link failed kept its previous data (see the sync
-      # log) so the rest could publish. Fail here, after the commit, so it still
-      # shows as a red run instead of silently going stale.
+      # A product that failed, or that lost more than half its files, kept its
+      # previous data (see the sync log) so the rest could publish. Fail here, after
+      # the commit, so it still shows as a red run instead of silently going stale.
       - name: Fail if a product was skipped
         if: always()
         run: |
           f="$RUNNER_TEMP/sync-skipped.txt"
           if [ -s "$f" ]; then
-            echo "::error::These products kept their previous data because their Dropbox link failed:"
+            echo "::error::These products kept their previous data (the reason for each is in the sync step's log):"
             cat "$f"
             exit 1
           fi

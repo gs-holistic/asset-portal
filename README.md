@@ -50,10 +50,17 @@ bumping the `?v=` token on the three script/style tags in `index.html`.
 
 ## How assets sync from Dropbox
 
-`scripts/dropbox-sync.mjs` runs in GitHub Actions (`dropbox-sync.yml`, once a day at 10:23 UTC
-+ manual dispatch). For each product it lists the product's Dropbox folder, generates thumbnails
+`scripts/dropbox-sync.mjs` runs in GitHub Actions (`dropbox-sync.yml`, once a day,
+requested for 03:23 UTC but usually started hours later by GitHub, + manual dispatch). For each product it lists the product's Dropbox folder, generates thumbnails
 (ImageMagick / ffmpeg / poppler), mints **per-file and per-folder share links** (so
 "Download all / folder / selected" return real `.zip`s), and writes `assets/data/synced.js`.
+
+A product that can't be read, or that suddenly loses more than half its files, keeps its
+previous data and the run ends red. After a real large deletion in Dropbox, run the workflow by
+hand with **allow_shrink** ticked. Files the sync doesn't reach (loose beside the subfolders, or
+nested too deep) are listed as warnings on the run.
+
+Tests (fake Dropbox, throwaway git remote): `node --test scripts/test/dropbox-sync.test.mjs`
 
 Dropbox credentials live **only** in GitHub Actions repo secrets — never in the repo:
 `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET`, `DROPBOX_REFRESH_TOKEN`
