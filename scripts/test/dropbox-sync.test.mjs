@@ -290,6 +290,24 @@ test("files and folders the walk does not reach are named, not published", (t) =
   assert.doesNotMatch(s.job(base()).log, /::warning::/);
 });
 
+test("a folder that empties below the cutoff is named, and the rest publishes", (t) => {
+  const s = seeded(t), st = base();
+  st.links[KK] = { folders: [], files: [] };
+  const gone = Object.keys(s.live().Hydout.folders).filter((n) => n.startsWith("Khalifa Kush")), r = s.job(st);
+  assert.ok(r.green && gone.length, r.log);
+  for (const n of gone) assert.ok(r.log.includes(`::warning::Hydout: folder "${n}" (`), r.log);
+  assert.equal(r.log.match(/no longer published/g).length, gone.length);
+  assert.doesNotMatch(s.job(st).log, /no longer published/);
+});
+
+test("past the time budget: old data stays, nothing is read, the run is red", (t) => {
+  const s = seeded(t), before = s.live(), r = s.job(base(), { extraEnv: { SYNC_BUDGET_MS: "0" } });
+  assert.ok(!r.green);
+  assert.match(r.log, /time budget reached/);
+  assert.doesNotMatch(r.calls, /list_folder/);
+  assert.deepEqual(s.live(), before);
+});
+
 /* ---- sync5: retries ---- */
 for (const [what, how] of [["a 503", { status: 503 }], ["a 429", { status: 429 }], ["a dropped connection", { cut: true }], ["a short download", { short: true }]])
   test(`${what} on a new catalog is retried`, (t) => {

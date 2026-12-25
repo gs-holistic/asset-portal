@@ -424,8 +424,14 @@ try {
 } catch { previous = {}; }
 const skipped = [];
 
+// Everything is committed after the last product, and the job is stopped at 45
+// minutes, so one huge upload would save nothing, every day. Stop starting products
+// at 30: the ones that are done get published, and the next run does the rest.
+const STARTED = Date.now(), BUDGET_MS = Number(process.env.SYNC_BUDGET_MS || 30 * 60 * 1000);
+
 for (const p of PRODUCTS) {
  try {
+  if (Date.now() - STARTED >= BUDGET_MS) throw new Error("time budget reached, the next run continues");
   const dir = join("assets", "synced", p.slug);
   mkdirSync(dir, { recursive: true });
   const keep = new Set();   // thumbnail filenames referenced this run (for pruning)
@@ -556,6 +562,11 @@ for (const p of PRODUCTS) {
     if (!ALLOW_SHRINK) throw new Error(msg + '. If that is a real deletion, run the "Dropbox sync" workflow by hand with allow_shrink ticked');
     annotate(`${p.name}: ${msg}, published because allow_shrink is on`);
   }
+  // Below that cutoff a whole colorway can still go missing. Say so. These names were
+  // already public, so the log gives nothing away.
+  const full = new Set(folderSpecs.filter((sp) => sp.files.some((f) => !JUNK.test(f.name))).map((sp) => sp.name));
+  for (const [name, list] of Object.entries((previous[p.name] || {}).folders || {}))
+    if (list.length && !full.has(name)) annotate(`${p.name}: folder "${name}" (${list.length} files) is no longer published: emptied, renamed or moved in Dropbox`);
 
   const filesDir = join(dir, "files");
   mkdirSync(filesDir, { recursive: true });

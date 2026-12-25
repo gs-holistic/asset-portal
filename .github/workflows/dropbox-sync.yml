@@ -32,11 +32,11 @@ jobs:
     # A stuck step must never hold the concurrency group for hours again.
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Install thumbnail tools (ffmpeg + poppler + ImageMagick)
         # OPTIONAL — every use of these binaries in scripts/dropbox-sync.mjs is
@@ -89,9 +89,6 @@ jobs:
               sleep 15
             done
           fi
-          # Ubuntu ships ImageMagick with PDF/AI/EPS reading disabled by policy;
-          # re-enable read so white AI/PDF logos can be composited onto gray.
-          sudo sed -i -E 's/rights="none" pattern="(PDF|EPS|PS|AI)"/rights="read|write" pattern="\1"/g' /etc/ImageMagick-6/policy.xml || true
 
       - name: Sync from Dropbox
         env:

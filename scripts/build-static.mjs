@@ -12,7 +12,7 @@
 // Each output stands alone. If one cannot be built, this logs a ::warning::,
 // leaves the file that was already copied, and still exits 0: nothing here may
 // block or break a deploy.
-import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
@@ -154,10 +154,26 @@ function fullEntry(w, p) {
   return L.join("\n");
 }
 
-function catalogLines(w) {
+// The synced PDF's own address holds its content hash and dies with every new
+// catalog. Copy each to a fixed one, so a saved or indexed link keeps working.
+export function copyCatalogs(w, src, site, log = console.log) {
+  const done = new Set();
+  for (const c of w.PORTAL_CATALOGS || []) {
+    if (!CATALOG_FILE.test(c.file || "") || !/^[a-z0-9-]+$/.test(c.slug || "")) continue;
+    try {
+      mkdirSync(join(site, "catalogs"), { recursive: true });
+      copyFileSync(join(src, c.file), join(site, "catalogs", c.slug + ".pdf"));
+      done.add(c.slug);
+    } catch (e) { log(`::warning::build-static: no fixed address for ${text(c.slug)} (${text(e?.message || e)})`); }
+  }
+  return done;
+}
+const CATALOG_FILE = /^assets\/(?!.*\.\.)[^\s()]+\.pdf$/i;
+
+function catalogLines(w, fixed) {
   const region = { CAD: "Canada" };
   return (w.PORTAL_CATALOGS || []).map((c) => {
-    const pdf = /^assets\/[^\s()]+\.pdf$/i.test(c.file || "") ? SITE + c.file : SITE + "#catalog/" + c.slug;
+    const pdf = fixed.has(c.slug) ? `${SITE}catalogs/${c.slug}.pdf` : CATALOG_FILE.test(c.file || "") ? SITE + c.file : SITE + "#catalog/" + c.slug;
     const r = text(c.region);
     return `- [${text(c.title)}${r ? ` (${own(region, r) ? region[r] : r})` : ""}](${pdf})`;
   });
@@ -173,8 +189,8 @@ function resourceLines(w, full) {
   ];
 }
 
-export function buildLlms({ w, current, older }, full) {
-  const catalogs = catalogLines(w);
+export function buildLlms({ w, current, older }, full, fixed = new Set()) {
+  const catalogs = catalogLines(w, fixed);
   const out = [
     "# G Pen Brand Assets Portal",
     "",
@@ -262,8 +278,9 @@ export function run(src, site, lastmod, log = console.log) {
       log(`::warning::build-static: ${file} not generated (${text(e?.message || e)}); the site ships without this change`);
     }
   };
-  step("llms.txt", () => buildLlms(need(), false));
-  step("llms-full.txt", () => buildLlms(need(), true));
+  const fixed = data ? copyCatalogs(data.w, src, site, log) : new Set();
+  step("llms.txt", () => buildLlms(need(), false, fixed));
+  step("llms-full.txt", () => buildLlms(need(), true, fixed));
   step("index.html", () => buildIndex(readFileSync(join(site, "index.html"), "utf8"), need()));
   step("sitemap.xml", () => buildSitemap(lastmod));
 }

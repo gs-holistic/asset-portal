@@ -58,7 +58,9 @@ requested for 03:23 UTC but usually started hours later by GitHub, + manual disp
 A product that can't be read, or that suddenly loses more than half its files, keeps its
 previous data and the run ends red. After a real large deletion in Dropbox, run the workflow by
 hand with **allow_shrink** ticked. Files the sync doesn't reach (loose beside the subfolders, or
-nested too deep) are listed as warnings on the run.
+nested too deep) are listed as warnings on the run, and so is a folder that stops being published.
+After 30 minutes no new product is started: the finished ones publish, the run ends red, and the
+next run does the rest.
 
 Tests (fake Dropbox, throwaway git remote): `node --test scripts/test/dropbox-sync.test.mjs`
 
@@ -70,4 +72,6 @@ Dropbox credentials live **only** in GitHub Actions repo secrets — never in th
 
 GitHub Pages, built by `.github/workflows/deploy-pages.yml`, served at the custom domain
 in `CNAME` (`assets.gpen.com`). Any push to `main` — and each Dropbox-sync commit —
-publishes automatically.
+publishes automatically. Every deploy publishes the newest `main`, also a re-run of an old one, so
+undo a change with `git revert`, not a re-run. Catalogs are also copied to `/catalogs/<slug>.pdf`,
+an address that stays the same when the PDF is replaced.

@@ -14,6 +14,8 @@ const TODAY = new Date().toISOString().slice(0, 10);
 const temps = [];
 after(() => temps.forEach((d) => rmSync(d, { recursive: true, force: true })));
 
+const catalogs = loadData(REPO).w.PORTAL_CATALOGS;
+
 // A source dir (data only) and a site dir holding the files the workflow copies.
 function sandbox() {
   const dir = mkdtempSync(join(tmpdir(), "build-static-"));
@@ -23,6 +25,8 @@ function sandbox() {
   mkdirSync(site);
   for (const f of ["assets.js", "synced.js"]) cpSync(join(REPO, "assets/data", f), join(src, "assets/data", f));
   for (const f of ["index.html", "sitemap.xml"]) cpSync(join(REPO, f), join(site, f));
+  mkdirSync(join(src, "assets/synced/catalogs/files"), { recursive: true });
+  for (const c of catalogs) writeFileSync(join(src, c.file), "pdf " + c.slug);
   return { src, site, read: (f) => readFileSync(join(site, f), "utf8"), files: () => readdirSync(site).sort() };
 }
 const original = (f) => readFileSync(join(REPO, f), "utf8");
@@ -32,7 +36,7 @@ const warnings = (log) => log.filter((l) => l.startsWith("::warning::"));
 test("a good run writes all four files and no leftovers", () => {
   const s = sandbox();
   assert.deepEqual(warnings(build(s)), []);
-  assert.deepEqual(s.files(), ["index.html", "llms-full.txt", "llms.txt", "sitemap.xml"]);
+  assert.deepEqual(s.files(), ["catalogs", "index.html", "llms-full.txt", "llms.txt", "sitemap.xml"]);
 });
 
 test("every current product is listed, with links the app's router resolves", () => {
@@ -76,6 +80,19 @@ test("unsettled facts stay out of the llms files", () => {
 test("510 voltages are removed whatever their wording", () => {
   const h = highlightsOf({ name: "510 Original", info: { highlights: ["Three preset voltages (3.2 / 3.6 / 3.8V)", "1.8V 10-second pre-heat mode", "3.8V", "400mAh battery"] } });
   assert.deepEqual(h, ["Three preset voltages", "10-second pre-heat mode", "400mAh battery"]);
+});
+
+test("catalogs get a fixed address; one that cannot be copied keeps its old link", () => {
+  const s = sandbox(), lost = catalogs[0];
+  rmSync(join(s.src, lost.file));
+  const log = warnings(build(s)), llms = s.read("llms.txt");
+  assert.equal(log.length, 1);
+  assert.ok(llms.includes(`(https://assets.gpen.com/${lost.file})`));
+  assert.ok(catalogs.length > 1);
+  for (const c of catalogs.slice(1)) {
+    assert.ok(llms.includes(`(https://assets.gpen.com/catalogs/${c.slug}.pdf)`), c.slug);
+    assert.equal(s.read(`catalogs/${c.slug}.pdf`), "pdf " + c.slug);
+  }
 });
 
 test("missing or broken data: the original files ship", () => {
