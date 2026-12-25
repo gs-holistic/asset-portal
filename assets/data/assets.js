@@ -288,9 +288,6 @@ var PRODUCT_VIDEOS = {
     { title: "How to Clean: Dash II", thumbId: "wBOzqPxDhd8", youtube: "wBOzqPxDhd8",
       mp4: "https://www.dropbox.com/scl/fi/yzqxtivxnhbdfr9g7jak9/How-to-Clean-Your-Dash-II.mp4?rlkey=cg2m8xjg7fsxz0on2rcy4l4iq&dl=0" },
   ],
-  "Dash": [
-    ["yd3DBUOZJ-0", "Grateful Dead x G Pen Dash"],
-  ],
   "Connect": [
     ["NaBQ9rE5zTY", "G Pen Connect + Your Favorite Glass"],
     ["oNMAJFifIxs", "Connect to Favorite Glass"],

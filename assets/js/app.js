@@ -26,7 +26,7 @@
   var LANGS = { en: "English", es: "Español", de: "Deutsch", it: "Italiano", fr: "Français", pt: "Português (Brasil)",
                 sv: "Svenska", pl: "Polski", da: "Dansk" };
   function isLang(l) { return Object.prototype.hasOwnProperty.call(LANGS, l); }
-  var LANG_VER = "20261224e";   // bump with the other asset tokens
+  var LANG_VER = "20261224f";   // bump with the other asset tokens
   // Load a language pack once. English is a no-op (it IS the source).
   var _langLoading = {};
   function loadLangPack(l, cb) {
@@ -988,7 +988,7 @@
     packshot: ["packaging"], pack: ["packaging"], lifestyle: ["lifestyle", "hero"],
     jpeg: ["fmt:jpg"], transparent: ["fmt:png", "transparent"], gpen: ["g pen"],
     emballage: ["packaging"], emballages: ["packaging"],
-    canada: ["cad"], canadian: ["cad"],
+    canada: ["cad"], canadian: ["cad"], pop: ["pop", "display"], knives: ["knife"],
   };
   // "grinders", "batteries": when nothing carries the plural, try the singular.
   var pluralCache = {};
@@ -1165,7 +1165,10 @@
       }
       var hay = fold(p.name + plusName(p.name) + " " + (p.category || "") + " " + tr(p.category || "") + " " + (p.type || "") + " " + tr(p.type || "") + " " + (p.label || "") +
         " " + BRANDS[p.brand].name + " " + prose(en) + " " + prose(loc) + codes(p) +
-        (!p.isLogo && (helpPageUrl(p) || en.manual) ? " user manual guide instructions " + tr("Product Manual") : ""));
+        (!p.isLogo && (helpPageUrl(p) || en.manual) ? " user manual guide instructions " + tr("Product Manual") : "") +
+        (p.isLogo ? "" : " sku upc msrp price"));   // words the product page itself shows
+      // The grinder's lab, "Orange Photonics", is not a photo.
+      if (!/photonics/.test(rawQ)) hay = hay.replace(/photonics/g, " ");
       if (!matchTerms(hay, groups)) return null;
       return { p: p, score: relScore(p.name, hay, groups, rawQ) };
     }).filter(Boolean).sort(function (a, b) {
@@ -1188,6 +1191,9 @@
       // Editions of one catalog tie: the visitor's own region first, then US.
       if (r.region) r._score += r.region === (state.region === "CA" ? "CAD" : state.region) ? 2 : r.region === "US" ? 1 : 0;
       if (r.product && r.product.isLogo) r._score += wantsLogo ? 40 : 8;   // the master brand marks lead a logo query
+      // "510 photos" means the 510, not a camera file called _ALF6510.
+      var pname = r.product ? " " + fold(r.product.name) + " " : "";
+      if (pname && groups.some(function (g) { return g.some(function (t) { return pname.indexOf(" " + t + " ") !== -1; }); })) r._score += 10;
       hits.push(r);
     });
     hits.sort(function (a, b) { return b._score - a._score || a.label.localeCompare(b.label); });
@@ -3076,10 +3082,15 @@
       // Deep link: bring the requested folder into view once it's rendered.
       if (jumpTo) {
         var target = isSalesFolder(jumpTo) ? $("#sales-head", d) : $("#fpanel", d);
+        // More than one sales folder (Hydout's black and Khalifa Kush): go to the right one.
+        var sales = isSalesFolder(jumpTo) ? $$(".sales-folder", d) : [];
+        if (sales.length > 1) target = sales.filter(function (s) {
+          return $$("[data-folder]", s).some(function (x) { return x.getAttribute("data-folder") === jumpTo; });
+        })[0] || target;
         if (target) target.scrollIntoView({ block: "start" });
         // From a search result: go to the file that was picked and mark it.
         var pick = initialFile && fileKey(jumpTo, initialFile);
-        var cell = pick && $$("#fpanel .gcell", d).filter(function (c) { return c.getAttribute("data-key") === pick; })[0];
+        var cell = pick && $$(".gcell", d).filter(function (c) { return c.getAttribute("data-key") === pick; })[0];
         if (cell) {
           cell.classList.add("gcell-hl");
           cell.scrollIntoView({ block: "center", behavior: "instant" });

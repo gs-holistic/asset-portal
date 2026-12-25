@@ -315,7 +315,8 @@ button.mat-thumb { padding: 0; }
 .loc-remove:hover { color: #b42318; border-color: #f0c4bf; }
 .loc-stores.has-multi .loc-remove { display: inline-flex; }
 .loc-fields { display: flex; flex-direction: column; gap: 12px; }
-.loc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.loc-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.loc-row input { width: 100%; min-width: 0; }
 .loc-store .mat-field em { font-style: normal; text-transform: none; letter-spacing: 0; color: var(--stone); font-weight: 600; }
 .mat-field em { font-style: normal; color: var(--stone); }
 .field-err { display: block; margin-top: -6px; font-size: 12.5px; font-weight: 600; color: #B42318; }
@@ -678,6 +679,9 @@ button.pkg-media { width: 100%; border: 0; padding: 0; font: inherit; }
 .fcard.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
 .fcard-img { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .fcard-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform 0.35s; }
+/* A wide logo was cropped to one letter. */
+.fcard[data-folder="Logos"] .fcard-img { background: #fff; }
+.fcard[data-folder="Logos"] .fcard-img img { object-fit: contain; padding: 0 8%; box-sizing: border-box; }
 .fcard:hover .fcard-img img { transform: scale(1.04); }
 .fcard-fb { display: none; color: #c8c8c3; margin-bottom: 22%; }
 .fcard-img.no-img .fcard-fb { display: flex; }
