@@ -26,7 +26,7 @@
   var LANGS = { en: "English", es: "Español", de: "Deutsch", it: "Italiano", fr: "Français", pt: "Português (Brasil)",
                 sv: "Svenska", pl: "Polski", da: "Dansk" };
   function isLang(l) { return Object.prototype.hasOwnProperty.call(LANGS, l); }
-  var LANG_VER = "20261224c";   // bump with the other asset tokens
+  var LANG_VER = "20261224d";   // bump with the other asset tokens
   // Load a language pack once. English is a no-op (it IS the source).
   var _langLoading = {};
   function loadLangPack(l, cb) {
@@ -1212,11 +1212,16 @@
       // (e.g. a product named "Grandad's Pen" would break the fallback), so
       // neutralise backslash and single quote too.
       var safe = p.name.replace(/["\\]/g, "").replace(/'/g, "\\u0027");
-      // Shopify resizes on the fly, so offer three widths and let the browser
-      // pick. A phone card frame is ~150px CSS (~350px at DPR2) — without this
-      // every card pulled the 700px file. src= stays as the 1x fallback.
+      // Offer several widths and let the browser pick. Shopify resizes on the fly;
+      // our own covers have a 350-wide copy beside them when coverW is set. A srcset
+      // image is laid out at its `sizes` value, so that value must match the frame:
+      // about 113px in a phone card, up to 294px on the product page. Our own covers
+      // get no srcset on the product page, where the full file is the right one.
+      var sizes = '" sizes="' + (eager ? "(max-width: 740px) min(294px, calc(100vw - 98px)), 294px" : "(max-width: 640px) calc(50vw - 82px), 265px") + '"';
       var srcset = /cdn\.shopify\.com/.test(p.cover)
-        ? ' srcset="' + coverSrc(p.cover, 350) + " 350w, " + coverSrc(p.cover, 700) + " 700w, " + coverSrc(p.cover, 1050) + ' 1050w" sizes="(max-width: 640px) 45vw, 265px"'
+        ? ' srcset="' + coverSrc(p.cover, 350) + " 350w, " + coverSrc(p.cover, 700) + " 700w, " + coverSrc(p.cover, 1050) + " 1050w" + sizes
+        : p.coverW && !eager
+        ? ' srcset="' + p.cover.replace(".webp", "-350.webp") + " 350w, " + p.cover + " " + p.coverW + "w" + sizes
         : "";
       // The product page's hero is its largest paint: load it first, not lazily.
       var load = eager ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"';
@@ -1416,7 +1421,7 @@
   function gridCardHTML(p) {
     var showBrand = state.view === "both";
     return (
-      '<article class="card" data-id="' + pid(p) + '" tabindex="0" role="button" aria-label="' + tr("Open") + " " + p.name + '">' +
+      '<div class="card" data-id="' + pid(p) + '" tabindex="0" role="button" aria-label="' + tr("Open") + " " + p.name + '">' +
         '<div class="card-frame">' +
           (p.newBadge && !p.isLogo ? '<span class="tag-new' + (typeof p.newBadge === "string" ? " tag-new-" + p.newBadge : "") + '">' + tr("New") + '</span>' : "") +
           (showBrand ? '<span class="tag-brand">' + BRANDS[p.brand].name + "</span>" : "") +
@@ -1428,13 +1433,13 @@
         '<div class="card-name">' + p.name + "</div>" +
         (p.label ? '<div class="card-label">' + tr(p.label) + "</div>" : "") +
         '<div class="card-sub">' + (p.isLogo ? p.total + " " + trn("logo files", p.total) : p.total + " " + trn("assets", p.total) + (p.label ? "" : " · " + tr(p.category))) + "</div>" +
-      "</article>"
+      "</div>"
     );
   }
   function rowHTML(p) {
     var showBrand = state.view === "both";
     return (
-      '<article class="card row" data-id="' + pid(p) + '" tabindex="0" role="button" aria-label="' + tr("Open") + " " + p.name + '">' +
+      '<div class="card row" data-id="' + pid(p) + '" tabindex="0" role="button" aria-label="' + tr("Open") + " " + p.name + '">' +
         '<div class="row-thumb">' + coverHTML(p) + "</div>" +
         '<div class="row-main">' +
           '<div class="row-name">' + p.name + (p.newBadge && !p.isLogo ? ' <span class="row-new' + (typeof p.newBadge === "string" ? " row-new-" + p.newBadge : "") + '">' + tr("New") + '</span>' : "") + (p.label ? ' <span class="row-label">' + tr(p.label) + "</span>" : "") + "</div>" +
@@ -1442,7 +1447,7 @@
         "</div>" +
         (showBrand ? '<span class="row-brand">' + BRANDS[p.brand].name + "</span>" : "") +
         '<button class="row-dl" data-act="download" title="' + tr("Download all") + '" aria-label="' + escapeHTML(tr("Download all") + " — " + p.name) + '">' + icon("download") + "</button>" +
-      "</article>"
+      "</div>"
     );
   }
 
@@ -2413,14 +2418,14 @@
     var url = p.isLogo ? null : trainingCourseUrl(p);
     if (!url) return "";
     var title = tr("Become a {name} Product Specialist").replace("{name}", p.name);
-    return '<a class="trn-entry" href="' + escapeHTML(url) + '" target="_blank" rel="noopener"' +
-        ' aria-label="' + escapeHTML(title + " — " + tr("Start training") + " — " + tr("Opens G Pen Training in a new tab")) + '">' +
+    return '<a class="trn-entry" href="' + escapeHTML(url) + '" target="_blank" rel="noopener">' +
       '<span class="trn-entry-ic">' + icon("graduation") + "</span>" +
       '<span class="trn-entry-txt">' +
         '<span class="trn-entry-t">' + escapeHTML(title) + "</span>" +
         '<span class="trn-entry-s">' + tr("Take the course on G Pen Training — watch the videos, learn the product and pass a short quiz to get certified.") + "</span>" +
       "</span>" +
       '<span class="trn-entry-go">' + tr("Start training") + " " + icon("external") + "</span>" +
+      '<span class="sr-only">' + tr("Opens G Pen Training in a new tab") + "</span>" +
     "</a>";
   }
 

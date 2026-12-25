@@ -117,7 +117,9 @@ window.PORTAL_PRODUCTS = [
     // (assets, per-color SKUs in PORTAL_COLORWAYS). Covers line up all the colors.
     // Dash II Retro launched 2026-10-28 in Neon Green and Purple.
     name: "Dash II Retro Collection", brand: "gpen", category: "Dry Herb", type: "Dry Herb Vaporizer",
+    // coverW = the file's real width; it also says a 350-wide copy (name-350.webp) sits next to it.
     cover: "assets/img/dash-ii-retro-collection.webp?v=20261030",
+    coverW: 800,
     added: "2026-10-28", newBadge: "green",
     oneSheet: "#",
     folders: {},   // real folders + thumbnails come from synced.js (Dropbox sync)
@@ -125,6 +127,7 @@ window.PORTAL_PRODUCTS = [
   {
     name: "510 Original Retro Collection", brand: "gpen", category: "510 Battery", type: "510 Cartridge Battery",
     cover: "assets/img/510-original-retro-collection.webp?v=20261030",
+    coverW: 800,
     added: "2026-05-19", newBadge: "purple",
     oneSheet: "#",
     folders: {},   // real folders + thumbnails come from synced.js (Dropbox sync)
@@ -140,6 +143,7 @@ window.PORTAL_PRODUCTS = [
     // by edge flood-fill from the border only, so the lit display and the G logo
     // keep their whites), sized so the device fills 88% of the square canvas.
     cover: "assets/img/micro-ii.webp?v=20261001",
+    coverW: 640,
     // Durable rlkey link (expiring st= token stripped).
     dropbox: "https://www.dropbox.com/scl/fo/spharop9yvc7bnk5g3w4z/AKUC7ALBupRa8e039bvfNr4?rlkey=5560kr7brds1hco7tgeiafsbx&dl=0",
     folders: {},   // real files + thumbnails come from synced.js (Dropbox sync)
@@ -152,6 +156,7 @@ window.PORTAL_PRODUCTS = [
     // a JPEG on solid white, which shows as a white square inside the grey card).
     // Background removed by edge flood-fill, which preserves the white G on the lid.
     cover: "assets/img/grinder-slim-3pc.webp?v=20261001",
+    coverW: 560,
     added: "2026-08-10",
     newBadge: true,
     oneSheet: "#",
@@ -189,6 +194,7 @@ window.PORTAL_PRODUCTS = [
     // G Pen collab (its Dropbox folder syncs in as "Khalifa Kush / …" folders).
     // Cover: the two transparent hero renders side by side.
     cover: "assets/img/hydout-black-khalifa-kush.webp?v=20261120",
+    coverW: 800,
     added: "2025-12-10", newBadge: true,
     oneSheet: "#",
     folders: {},   // real folders + thumbnails come from synced.js (Dropbox sync)
@@ -196,6 +202,7 @@ window.PORTAL_PRODUCTS = [
   {
     name: "Hydout Retro Collection", brand: "gpen", category: "510 Battery", type: "510 Cartridge Battery",
     cover: "assets/img/hydout-retro-collection.webp?v=20261030",
+    coverW: 800,
     added: "2025-12-03",
     oneSheet: "#",
     folders: {},   // real folders + thumbnails come from synced.js (Dropbox sync)
