@@ -280,12 +280,13 @@ test("files and folders the walk does not reach are named, not published", (t) =
   st.links[CATALOGS].folders.push("/Archive");
   const s = sandbox(t), r = s.job(st);
   assert.ok(r.green, r.log);
-  assert.match(r.log, /^::warning::Dash II: file\(s\) not published .*: loose 100%25\.png$/m);
-  assert.match(r.log, /^::warning::Dash II: folder\(s\) nested too deep, not read: Product Photos\/Black\/Hi-Res$/m);
-  assert.match(r.log, /^::warning::Connect: .*deep-loose\.png$/m);
-  assert.match(r.log, /^::warning::Hydout: .*Khalifa Kush\/kk-loose\.png$/m);
-  assert.match(r.log, /^::warning::Catalogs: subfolder\(s\) not read.*Archive$/m);
+  assert.match(r.log, /^::warning::Dash II: 1 file\(s\) not published /m);
+  assert.match(r.log, /^::warning::Dash II: 1 folder\(s\) nested too deep, not read$/m);
+  assert.match(r.log, /^::warning::Connect: 1 file\(s\)/m);
+  assert.match(r.log, /^::warning::Hydout: 1 file\(s\)/m);
+  assert.match(r.log, /^::warning::Catalogs: 1 subfolder\(s\) not read/m);
   assert.doesNotMatch(s.show("assets/data/synced.js"), /loose|deep\b/);
+  assert.doesNotMatch(r.log, /loose|deep\.png|Hi-Res|Archive/);   // public log: no unpublished names
   assert.doesNotMatch(s.job(base()).log, /::warning::/);
 });
 

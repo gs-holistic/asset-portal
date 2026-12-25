@@ -291,8 +291,9 @@ async function collectDeep(tok, link, base, label) {
 let warned = {};
 function warnOnce(key, msg) { if (!warned[key]) console.error(msg); warned[key] = (warned[key] || 0) + 1; }
 
-// A yellow annotation on the run. File names go in here, so escape them the way
-// workflow commands require.
+// A yellow annotation on the run. This repository and its logs are public, so give
+// counts here, never the names of files that are not published (they may be
+// unannounced). Escaped the way workflow commands require.
 function annotate(msg) { console.error("::warning::" + msg.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A")); }
 
 // Dropbox passes call parameters in the "Dropbox-API-Arg" HTTP header, which must
@@ -438,7 +439,7 @@ for (const p of PRODUCTS) {
   const subs = p.flat ? [] : top.filter((e) => e[".tag"] === "folder").map((e) => e.name);
   if (p.flat && top.some((e) => e[".tag"] === "folder")) {
     const ignored = top.filter((e) => e[".tag"] === "folder").map((e) => e.name);
-    annotate(`${p.name}: subfolder(s) not read, only files at the top level are published: ${ignored.join(", ")}`);
+    annotate(`${p.name}: ${ignored.length} subfolder(s) not read, only files at the top level are published`);
   }
   // Files the walk below does not reach. They are only reported, never published
   // automatically: a deeper folder may hold working files.
@@ -528,8 +529,8 @@ for (const p of PRODUCTS) {
     const files = await collectDeep(tok, x.link, "", "");
     folderSpecs.push({ name: x.folder, prefix: "", files, link: x.link, folderLink: x.link });
   }
-  if (loose.length) annotate(`${p.name}: file(s) not published because they sit outside the subfolders: ${loose.join(", ")}`);
-  if (unread.length) annotate(`${p.name}: folder(s) nested too deep, not read: ${unread.join(", ")}`);
+  if (loose.length) annotate(`${p.name}: ${loose.length} file(s) not published because they sit outside the subfolders`);
+  if (unread.length) annotate(`${p.name}: ${unread.length} folder(s) nested too deep, not read`);
 
   // Newest file date in the product, so the portal's "updated …" line tracks
   // Dropbox instead of a hand-set date that never moves.
