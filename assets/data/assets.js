@@ -1420,6 +1420,12 @@ window.PORTAL_HELP_PAGES = {
   "Hydout Retro Collection":       "hydout",
   "510 Original":         "510-original",
   "510 Original Retro Collection": "510-original",
+  // Older products. The original Dash has no guide.
+  "Connect":              "connect",
+  "Roam":                 "roam",
+  "Hyer":                 "hyer",
+  "Elite II":             "elite-ii",
+  "Micro+":               "micro-plus",
 };
 
 

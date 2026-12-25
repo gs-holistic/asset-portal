@@ -1222,6 +1222,8 @@ body.lb-open .toast { bottom: 96px; }   /* clear of the lightbox's Download bar 
 .skip-link:focus { top: 12px; }
 main.body:focus { outline: none; }
 [aria-invalid="true"] { border-color: #B42318 !important; box-shadow: 0 0 0 1px #B42318; }
+.mat-field input:focus-visible, .mat-field textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.gcell-hl { outline: 3px solid var(--gold-ink); outline-offset: 3px; border-radius: 10px; }   /* the file picked in search */
 .mat-row-hl { background: rgba(254, 200, 112, 0.28); transition: background 0.6s; }
 .gcell { content-visibility: auto; contain-intrinsic-size: auto 220px; }   /* off-screen cells of a 300-file folder skip layout/paint */
 .ov-fact-link { color: inherit; text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: 3px; }
@@ -1273,4 +1275,15 @@ main.body:focus { outline: none; }
 @media (forced-colors: active) {
   [aria-pressed="true"] { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; }
   input:focus, textarea:focus { outline: 2px solid Highlight !important; outline-offset: 2px; }
+  .gbar .ga svg, .social-copy svg, .ov-fact svg, .usage svg, .vhub-note svg { stroke: CanvasText; }
+  .social-ic svg { color: CanvasText; }
 }
+
+/* 400% zoom leaves a window about 256px tall: scroll the catalog viewer instead of
+   squeezing its page into a sliver, and keep a photo off its own file name. */
+.lb-stage > img { max-height: min(74vh, 100%); }
+@media (max-height: 320px) {
+  .catlb { overflow-y: auto; }
+  .catlb-stage { flex: 0 0 auto; height: calc(100vh - 24px); }
+}
+@media (max-width: 340px) { .logo-card-name { font-size: 20px; } }

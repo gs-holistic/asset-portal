@@ -26,7 +26,7 @@
   var LANGS = { en: "English", es: "Español", de: "Deutsch", it: "Italiano", fr: "Français", pt: "Português (Brasil)",
                 sv: "Svenska", pl: "Polski", da: "Dansk" };
   function isLang(l) { return Object.prototype.hasOwnProperty.call(LANGS, l); }
-  var LANG_VER = "20261224d";   // bump with the other asset tokens
+  var LANG_VER = "20261224e";   // bump with the other asset tokens
   // Load a language pack once. English is a no-op (it IS the source).
   var _langLoading = {};
   function loadLangPack(l, cb) {
@@ -272,7 +272,7 @@
     if (l === state.lang) return;
     loadLangPack(l, function (ok) {
       if (my !== langSeq) return;   // superseded by a later click
-      if (!ok && l !== "en") { toast("Couldn’t load that language — staying in " + LANGS[state.lang]); return; }
+      if (!ok && l !== "en") { toast(tr("Couldn’t load that language — staying in {lang}").replace("{lang}", LANGS[state.lang])); return; }
       applyLang(l);
       var lb = $("#lang-btn"); if (lb) lb.focus({ preventScroll: true });   // the re-render dropped focus to <body>
     });
@@ -781,7 +781,7 @@
   var TYPE_LABELS = {
     "E-Comm Render Photos": "Product photos", "Lifestyle Photos": "Lifestyle Photos",
     "Logos": "Logos", "Social Videos": "Social Videos", "TV Screen Videos": "TV Screen Videos",
-    "Misc": "Documents",
+    "Misc": "Documents", "1-Sheet": "One Sheet",
     // The synced Dropbox folder is named without a hyphen. Mapping it onto the
     // section heading's spelling fixes the tab in English AND reuses that
     // heading's existing translations — raw, it matched no pack key and stayed
@@ -813,7 +813,7 @@
     var c = variantColor(t);
     if (c) return tr(c) + " · " + typeLabel1(variantBase(t));
     // Older products' folders ("Black / Lifestyle Photos"): translate each part.
-    if (String(t).indexOf(" / ") > 0) return String(t).split(" / ").map(function (x) { return tr(x); }).join(" / ");
+    if (String(t).indexOf(" / ") > 0) return String(t).split(" / ").map(typeLabel1).join(" / ");
     return typeLabel1(t);
   }
   // Bind click + keyboard (Enter/Space) so role="button" elements are operable
@@ -988,14 +988,17 @@
     packshot: ["packaging"], pack: ["packaging"], lifestyle: ["lifestyle", "hero"],
     jpeg: ["fmt:jpg"], transparent: ["fmt:png", "transparent"], gpen: ["g pen"],
     emballage: ["packaging"], emballages: ["packaging"],
+    canada: ["cad"], canadian: ["cad"],
   };
   // "grinders", "batteries": when nothing carries the plural, try the singular.
   var pluralCache = {};
   function singularOf(t) {
     if (t.length < 4 || !/[^s]s$/.test(t)) return null;
     if (!own(pluralCache, t)) {
-      pluralCache[t] = fileIndex().some(function (r) { return r.hay.indexOf(t) !== -1; }) ? null
-        : /ies$/.test(t) ? t.slice(0, -3) + "y" : t.slice(0, -1);
+      var one = /ies$/.test(t) ? t.slice(0, -3) + "y" : t.slice(0, -1);
+      // A product's name always counts: "hydouts" is also in one photo's file name.
+      var named = PRODUCTS.some(function (p) { return (" " + fold(p.name) + " ").indexOf(" " + one + " ") !== -1; });
+      pluralCache[t] = !named && fileIndex().some(function (r) { return r.hay.indexOf(t) !== -1; }) ? null : one;
     }
     return pluralCache[t];
   }
@@ -1031,7 +1034,12 @@
     return fold(q).replace(/[-_,"“”]+/g, " ").split(/\s+/).filter(Boolean);
   }
   // Pre-expand a query into alias groups once, for reuse across every candidate.
-  function queryAliasGroups(q) { return queryTerms(q).map(termAliases); }
+  function queryAliasGroups(q) {
+    // Our own files say "Dash 2" and "Micro 2" for the II models. Without this the
+    // "2" matched any digit, and "dash 2" + Enter opened the discontinued Dash.
+    // Only a "2" that ends a word group: "Dash 2-10" is a file name.
+    return queryTerms(String(q).replace(/\b(dash|micro|elite)[\s_-]*2(?=\s|$)/gi, "$1 ii")).map(termAliases);
+  }
 
   // Coarse "kind" buckets used for the results facet bar. Derived from a file's
   // folder/type so retailers can slice results to just Photos, Videos, etc.
@@ -1142,9 +1150,6 @@
     return " " + out.filter(Boolean).join(" ");
   }
   function searchProducts(q) {
-    // Our own files say "Dash 2" and "Micro 2" for the II models. Without this the
-    // "2" matched any digit, and "dash 2" + Enter opened the discontinued Dash.
-    q = String(q).replace(/\b(dash|micro|elite)[\s_-]*2\b/gi, "$1 ii");
     var groups = queryAliasGroups(q), bk = state.view, rawQ = fold(q).trim();
     return PRODUCTS.map(function (p) {
       if (p.brand !== bk || isUnlisted(p)) return null;
@@ -1174,6 +1179,7 @@
   var SEARCH_FILE_CAP = 60;
   function searchFiles(q) {
     var groups = queryAliasGroups(q), bk = state.view, rawQ = fold(q).trim();
+    var wantsLogo = /\blogos?\b/.test(rawQ);
     var hits = [];
     fileIndex().forEach(function (r) {
       if (r.brand !== bk) return;
@@ -1181,7 +1187,7 @@
       r._score = relScore(r.label, r.hay, groups, rawQ);
       // Editions of one catalog tie: the visitor's own region first, then US.
       if (r.region) r._score += r.region === (state.region === "CA" ? "CAD" : state.region) ? 2 : r.region === "US" ? 1 : 0;
-      if (r.product && r.product.isLogo) r._score += 8;   // the master brand marks lead a logo query
+      if (r.product && r.product.isLogo) r._score += wantsLogo ? 40 : 8;   // the master brand marks lead a logo query
       hits.push(r);
     });
     hits.sort(function (a, b) { return b._score - a._score || a.label.localeCompare(b.label); });
@@ -1787,7 +1793,7 @@
       '<div class="logo-card">' +
         '<div class="logo-card-info">' +
           '<div class="logo-card-name">' + tr("In-Store Marketing Materials") + '</div>' +
-          '<p class="logo-card-note">' + tr("Retail displays, posters, shelf talkers and other in-store materials for {brand} — order what you need for your shop.").replace("{brand}", bname) + "</p>" +
+          '<p class="logo-card-note">' + tr("Posters, window clings, table tents and other in-store materials for {brand} — order what you need for your shop.").replace("{brand}", bname) + "</p>" +
           '<div class="logo-card-actions">' + orderCta +
             // Count what the order page will actually list (shared pieces like the
             // Retro window cling once) — counting per product promised 20, showed 17.
@@ -1962,7 +1968,8 @@
     var c = catalogBySlug(slug);
     if (!c) {
       toast(tr("Catalog not found"));
-      if (/^#catalog\//i.test(location.hash)) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+      // None loaded at all: keep the link, so a reload can still open it.
+      if ((window.PORTAL_CATALOGS || []).length && /^#catalog\//i.test(location.hash)) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
       return;
     }
     if (!c.file) { catalogDownload(c); return; }   // not committed yet → Dropbox
@@ -2060,8 +2067,12 @@
         if (!ov.isConnected) return;
         var l = $("#catlb-load"); if (l) l.style.display = "none";
         $("#catlb-page").textContent = page + " / " + doc.numPages;
-        $("#catlb-prev").disabled = page <= 1;
-        $("#catlb-next").disabled = page >= doc.numPages;
+        // A button that turns itself off drops keyboard focus: hand it to the other one.
+        var pv = $("#catlb-prev"), nx = $("#catlb-next"), was = document.activeElement;
+        pv.disabled = page <= 1;
+        nx.disabled = page >= doc.numPages;
+        if (was === nx && nx.disabled && !pv.disabled) pv.focus();
+        if (was === pv && pv.disabled && !nx.disabled) nx.focus();
         next();
       }).catch(function () { busy = false; if (ov.isConnected) toast(tr("Couldn’t render that page")); next(); });
     }
@@ -2161,6 +2172,7 @@
   }
   function navToAdditional(bk) {
     openAdditional(bk);
+    focusView($("#additional"));
     var h = "#additional/" + bk;
     if (location.hash !== h) location.hash = h;
     markRouted();
@@ -2448,7 +2460,11 @@
         "</div>" +
       "</div>";
   }
+  // What was typed in the locator form, kept in memory only (never stored: these are
+  // contact details), so leaving the page and coming back does not wipe it.
+  var locDraft = null;
   function openLocator() {
+    var draft = locDraft;
     rememberHome();
     $("#home").style.display = "none"; siteH1(false);
     $("#detail").style.display = "none";
@@ -2502,6 +2518,7 @@
           var gone = b.closest(".loc-store"), next = gone.previousElementSibling || gone.nextElementSibling;
           gone.remove();
           renumber();
+          locDraft = captureFormState();
           // Removing the focused button drops focus to <body>; land on the store
           // next to it instead.
           var f = next && next.querySelector("input");
@@ -2515,12 +2532,15 @@
       renumber();
       var last = stores.lastElementChild;
       if (last) { var f = last.querySelector("input"); if (f) f.focus(); }
+      locDraft = captureFormState();
     });
 
     bindRemove(stores);
     renumber();
     $("#loc-back").addEventListener("click", function () { navHome(true); });
     $("#loc-submit").addEventListener("click", submitLocatorRequest);
+    restoreFormState(draft);
+    $(".mat-layout", pg).addEventListener("input", function () { locDraft = captureFormState(); });
   }
   function submitLocatorRequest() {
     var stores = $$("#loc-stores .loc-store");
@@ -2874,6 +2894,7 @@
           // Keyboard users land on the opened folder's controls, not back on the card.
           var sa = panel && ev.detail === 0 && $(".sel-all", panel);
           (sa || same).focus({ preventScroll: true });
+          if (sa && sa.getBoundingClientRect().bottom > window.innerHeight) sa.scrollIntoView({ block: "nearest", behavior: "instant" });
         });
       });
       syncSelection();
@@ -3024,7 +3045,12 @@
         // SPANISH menu copy, which is the whole point of the button.
         copyText(proseFor(infoOf(p)).join("\n\n"), tr("Description copied"));
       });
-      $("#sel-clear").addEventListener("click", function () { selected = {}; syncSelection(); });
+      $("#sel-clear").addEventListener("click", function (ev) {
+        selected = {}; syncSelection();
+        // The bar hides itself; a keyboard user goes back to the folder's controls.
+        var sa = ev.detail === 0 && ($("#fpanel .sel-all") || $(".sel-all"));
+        if (sa) sa.focus({ preventScroll: true });
+      });
       $("#sel-dl").addEventListener("click", function () {
         var sel = selectedList();
         // Which folder(s) the selection came from (fileKey is "folder::name.ext").
@@ -3051,6 +3077,14 @@
       if (jumpTo) {
         var target = isSalesFolder(jumpTo) ? $("#sales-head", d) : $("#fpanel", d);
         if (target) target.scrollIntoView({ block: "start" });
+        // From a search result: go to the file that was picked and mark it.
+        var pick = initialFile && fileKey(jumpTo, initialFile);
+        var cell = pick && $$("#fpanel .gcell", d).filter(function (c) { return c.getAttribute("data-key") === pick; })[0];
+        if (cell) {
+          cell.classList.add("gcell-hl");
+          cell.scrollIntoView({ block: "center", behavior: "instant" });
+          setTimeout(function () { cell.classList.remove("gcell-hl"); }, 3000);
+        }
         jumpTo = null;
       }
     }
@@ -4011,6 +4045,14 @@
 
   // ---- wire up the static shell -------------------------------------------
   function init() {
+    // Not a route: following "#main" as a link sent keyboard users to the home page.
+    var skip = $(".skip-link");
+    if (skip) skip.addEventListener("click", function (e) {
+      e.preventDefault();
+      var m = $("#main");
+      m.focus({ preventScroll: true });
+      m.scrollIntoView({ block: "start", behavior: "instant" });
+    });
     // hero text from config
     $("#hero-tagline").textContent = CFG.tagline;
     var heroIntro = $("#hero-intro"); if (heroIntro) heroIntro.textContent = CFG.intro;
