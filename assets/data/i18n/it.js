@@ -277,6 +277,18 @@ window.PORTAL_I18N.it = {
     "Sidecar Showerhead": "Sidecar con diffusore",
     "Packaged Unit Weight": "Peso dell’unità confezionata",
     "Packaged Unit Dimensions": "Dimensioni dell’unità confezionata",
+    "Device Dimensions": "Dimensioni del dispositivo",
+    "Device Weight": "Peso del dispositivo",
+    "Renders": "Render",
+    "Web Renders": "Render per il web",
+    "Video": "Video",
+    "Photo": "Foto",
+    "Logo": "Logo",
+    "Branding": "Branding",
+    "Sales Sheet": "Scheda di vendita",
+    "Primary": "Principale",
+    "Required": "Obbligatorio",
+    "This zip does not include: {names}. Open each folder to download it.": "Questo zip non include: {names}. Apra ogni cartella per scaricarla.",
     "Downloaded {n} file": "Scaricato {n} file",
     "Downloaded {n} files": "Scaricati {n} file",
     "Select a video to watch it, then download it or open it on YouTube where available.": "Selezioni un video per guardarlo, poi lo scarichi o lo apra su YouTube, se disponibile.",
@@ -420,7 +432,8 @@ window.PORTAL_I18N.it = {
             "Serbatoio in ceramica G Pen Micro II",
             "Bocchino in silicone",
             "*Sidecar del Micro II venduto separatamente",
-            "*Adattatore per rig da 14 mm del Micro II venduto separatamente"
+            "*Adattatore per rig da 14 mm del Micro II venduto separatamente",
+            "*Cavo di ricarica USB-C non incluso"
           ]
         },
         "specs": [
@@ -590,19 +603,20 @@ window.PORTAL_I18N.it = {
       "highlights": [
         "Il più piccolo hot knife sul mercato",
         "Punta in ceramica a riscaldamento rapido",
+        "Batteria da 160mAh",
         "Ricarica pass-through USB-C (utilizzabile durante la ricarica)",
         "Elegante corpo in alluminio",
         "Ultracompatto: 3,94 × 0,5 × 0,25 in",
         "Prelievi e dosaggi senza sbavature",
         "Ideale per tasca e kit da viaggio",
-        "Compatibile con rig, Micro+, Hyer"
+        "Compatibile con rig e G Pen Micro II"
       ],
       "warranty": "Garanzia limitata — consultare le condizioni",
       "fullDescription": [
-        "Ecco il nuovo G Pen Melt Hot Knife: il più piccolo hot knife sul mercato e il modo più rapido e pulito per preparare i propri concentrati. Con appena 3.94 pollici di altezza, 0.5 pollici di larghezza e 0.25 pollici di profondità, Melt è ultracompatto, ultraportatile e pensato per sparire in qualsiasi tasca o kit da viaggio.",
+        "Ecco il nuovo G Pen Melt Hot Knife: il più piccolo hot knife sul mercato e il modo più rapido e pulito per preparare i propri concentrati. Con appena 3,94 pollici di altezza, 0,5 pollici di larghezza e 0,25 pollici di profondità, Melt è ultracompatto, ultraportatile e pensato per sparire in qualsiasi tasca o kit da viaggio.",
         "Progettato per prelievi senza sbavature e dosaggi fluidi e controllati, Melt rende semplicissime anche le situazioni più appiccicose. La punta in ceramica a riscaldamento rapido raggiunge subito la temperatura per trasferimenti sempre perfetti. Niente strumenti appiccicosi. Niente disastri con il reclaim. Nessuna incertezza.",
         "E ora, con la ricarica pass-through USB-C, si può continuare a usare Melt anche mentre è collegato alla presa: perché l'unica cosa peggiore di uno strumento da dab scarico è aspettare che si ricarichi.",
-        "Con il suo elegante corpo in alluminio, la porta USB-C universale e l'inconfondibile silhouette G Pen, Melt diventa l'essenziale di ogni giorno: che si tratti di caricare un rig, ricaricare un G Pen Micro+ o preparare il proprio G Pen Hyer.",
+        "Con il suo elegante corpo in alluminio, la porta USB-C universale e l'inconfondibile silhouette G Pen, Melt diventa l'essenziale di ogni giorno: che si tratti di caricare un rig o riempire il proprio G Pen Micro II.",
         "Dimensioni ridotte. Grande potenza. Zero sbavature. Sempre pronto."
       ],
       "box": {
@@ -678,9 +692,9 @@ window.PORTAL_I18N.it = {
       }
     },
     "Hydout": {
-      "description": "Il G Pen Hydout è una batteria per cartucce 510 compatta e discreta, con copri-boccaglio magnetico nascosto, voltaggio regolabile e display LED per sessioni fluide, personalizzabili e sempre riservate. Ora in due colorazioni: il classico nero e il Khalifa Kush x G Pen Hydout, una collaborazione traslucida nera e gialla con Wiz Khalifa.",
+      "description": "Il G Pen Hydout è una batteria per cartucce 510 compatta e discreta, con copribocchino magnetico nascosto, voltaggio regolabile e display LED per sessioni fluide, personalizzabili e sempre riservate. Ora in due colorazioni: il classico nero e il Khalifa Kush x G Pen Hydout, una collaborazione traslucida nera e gialla con Wiz Khalifa.",
       "highlights": [
-        "Copri-boccaglio magnetico nascosto",
+        "Copribocchino magnetico nascosto",
         "5 impostazioni di calore (2,4V – 3,8V)",
         "Modalità preriscaldamento 1,8V",
         "Batteria ricaricabile da 400mAh",
@@ -692,7 +706,7 @@ window.PORTAL_I18N.it = {
       "warranty": "Garanzia limitata — consultare le condizioni",
       "fullDescription": [
         "Alla ricerca della migliore batteria per cartucce 510 per sessioni discrete ovunque ci si trovi? Ecco la G Pen Hydout 510 Cartridge Battery: una batteria compatta e nascosta per cartucce 510 che offre prestazioni di alto livello senza dare nell'occhio.",
-        "Questo concentrato di potenza in formato tascabile è dotato di un copri-boccaglio magnetico nascosto che mantiene la cartuccia discreta e protetta dalla luce (sì, aiuta a preservare la qualità dell'olio), di una batteria da 400mAh, di voltaggio regolabile e di un display LED luminoso per il pieno controllo su ogni tiro. Compatibile con la maggior parte delle cartucce con filettatura 510 fino a 2g, Hydout è perfetta per sessioni fluide e personalizzabili, ovunque ci si trovi."
+        "Questo concentrato di potenza in formato tascabile è dotato di un copribocchino magnetico nascosto che mantiene la cartuccia discreta e protetta dalla luce (sì, aiuta a preservare la qualità dell'olio), di una batteria da 400mAh, di voltaggio regolabile e di un display LED luminoso per il pieno controllo su ogni tiro. L'attivazione a tiro rende ogni tiro completamente privo di pulsanti, e la ricarica pass-through USB-C mantiene il dispositivo pronto all'uso anche mentre è collegato alla presa. Compatibile con la maggior parte delle cartucce con filettatura 510 fino a 2g, Hydout è perfetta per sessioni fluide e personalizzabili, ovunque ci si trovi."
       ],
       "box": {
         "contents": [
@@ -743,12 +757,12 @@ window.PORTAL_I18N.it = {
         "Batteria ricaricabile da 400mAh",
         "Ricarica pass-through USB-C (utilizzabile durante la ricarica)",
         "Compatibile con la maggior parte delle cartucce 510",
-        "Copri-boccaglio magnetico nascosto"
+        "Copribocchino magnetico nascosto"
       ],
       "warranty": "Garanzia limitata — consultare le condizioni",
       "fullDescription": [
         "La G Pen Hydout Retro unisce un'elegante finitura traslucida trasparente di ispirazione anni '90 all'ingegneria raffinata della batteria 510 più discreta di G Pen. Il suo guscio magnetico avvolge la cartuccia proteggendola dall'usura quotidiana e mantenendo il setup visivamente pulito ed essenziale.",
-        "Progettata per la massima versatilità, la Hydout offre impostazioni di voltaggio variabile per un controllo del calore personalizzato e una funzione di preriscaldamento da 1,8V per scaldare i concentrati più densi prima dell'uso. Questa edizione Retro aggiunge inoltre l'attivazione a tiro, per tiri completamente privi di pulsanti, e la ricarica pass-through USB-C, che mantiene il dispositivo pronto all'uso anche mentre è collegato alla presa.",
+        "Progettata per la massima versatilità, la Hydout offre impostazioni di voltaggio variabile per un controllo del calore personalizzato e una funzione di preriscaldamento da 1,8V per scaldare i concentrati più densi prima dell'uso. La Hydout Retro integra l'attivazione a tiro, per tiri completamente privi di pulsanti, e la ricarica pass-through USB-C, che mantiene il dispositivo pronto all'uso anche mentre è collegato alla presa.",
         "Con la ricarica rapida USB-C, un alloggiamento per cartuccia aderente e privo di vibrazioni e la compatibilità con la maggior parte delle cartucce 510, la Hydout Retro offre prestazioni moderne sotto un guscio traslucido dal fascino nostalgico.",
         "*Cartuccia 510 non inclusa",
         "**Caricatore USB-C non incluso"
@@ -777,7 +791,7 @@ window.PORTAL_I18N.it = {
       "warranty": "Garanzia limitata — consultare le condizioni",
       "fullDescription": [
         "Il G Pen Dash+ è un vaporizzatore compatto per erba secca progettato per sessioni rapide, ricche di sapore e personalizzabili. Grazie al riscaldamento ibrido a convezione e conduzione in una camera interamente in titanio, raggiunge la temperatura in appena 20 secondi per un vapore fluido e costante.",
-        "I doppi canali di aspirazione dell'aria pulita e il boccaglio magnetico con percorso d'aria a spirale in ceramica massimizzano il flusso d'aria e il sapore. Il display LED a colori, i comandi a tre pulsanti, il feedback aptico e la regolazione precisa della temperatura rendono semplice personalizzare ogni sessione.",
+        "I doppi canali di aspirazione dell'aria pulita e il bocchino magnetico con percorso d'aria a spirale in ceramica massimizzano il flusso d'aria e il sapore. Il display LED a colori, i comandi a tre pulsanti, il feedback aptico e la regolazione precisa della temperatura rendono semplice personalizzare ogni sessione.",
         "Realizzato con un corpo resistente in lega di zinco e alimentato da una batteria ricaricabile da 1.800mAh con ricarica USB-C, il G Pen Dash+ offre prestazioni affidabili in un design elegante e portatile, pensato per l'uso quotidiano.",
         "*Questo prodotto non è destinato all'uso con tabacco, e-liquid contenenti nicotina o qualsiasi nicotina sintetica o sostituto della nicotina."
       ],
@@ -836,9 +850,9 @@ window.PORTAL_I18N.it = {
       "warranty": "Garanzia limitata di 2 anni"
     },
     "Elite II": {
-      "description": "Un vaporizzatore premium per erba secca a convezione totale, che offre sapore puro e vapore denso con un controllo preciso della temperatura.",
+      "description": "Un vaporizzatore premium per erba secca con riscaldamento ibrido a convezione e conduzione, che offre sapore puro e vapore denso con un controllo preciso della temperatura.",
       "highlights": [
-        "Riscaldamento a convezione totale",
+        "Riscaldamento ibrido a convezione + conduzione",
         "Controllo preciso della temperatura",
         "Camera in ceramica ad ampia capacità"
       ],

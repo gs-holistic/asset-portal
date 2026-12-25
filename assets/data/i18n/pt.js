@@ -267,18 +267,30 @@ window.PORTAL_I18N.pt = {
     "Accessories & Replacement Parts": "Acessórios e peças de reposição",
     "Part": "Peça",
     "— = not on the {region} price list.": "— = fora da tabela de preços de {region}.",
-    "Mouthpiece Assembly": "Bocal completo",
-    "Mouthpiece Assembly — Neon Green": "Bocal completo — Verde neon",
-    "Mouthpiece Assembly — Purple": "Bocal completo — Roxo",
-    "Mouthpiece Insert": "Inserto do bocal",
-    "Mouthpiece Filter Screens, 5-Pack": "Telas de filtro do bocal, pacote com 5",
-    "Mouthpiece": "Bocal",
+    "Mouthpiece Assembly": "Piteira completa",
+    "Mouthpiece Assembly — Neon Green": "Piteira completa — Verde neon",
+    "Mouthpiece Assembly — Purple": "Piteira completa — Roxo",
+    "Mouthpiece Insert": "Inserto da piteira",
+    "Mouthpiece Filter Screens, 5-Pack": "Telas de filtro da piteira, pacote com 5",
+    "Mouthpiece": "Piteira",
     "Ceramic Tank": "Tanque de cerâmica",
     "Battery": "Bateria",
     "Rig Adapter": "Adaptador para rig",
     "Sidecar Showerhead": "Sidecar com difusor",
     "Packaged Unit Weight": "Peso da unidade embalada",
     "Packaged Unit Dimensions": "Dimensões da unidade embalada",
+    "Device Dimensions": "Dimensões do aparelho",
+    "Device Weight": "Peso do aparelho",
+    "Renders": "Renders",
+    "Web Renders": "Renders para web",
+    "Video": "Vídeo",
+    "Photo": "Foto",
+    "Logo": "Logotipo",
+    "Branding": "Branding",
+    "Sales Sheet": "Ficha de vendas",
+    "Primary": "Principal",
+    "Required": "Obrigatório",
+    "This zip does not include: {names}. Open each folder to download it.": "Este zip não inclui: {names}. Abra cada pasta para baixá-la.",
     "Downloaded {n} file": "{n} arquivo baixado",
     "Downloaded {n} files": "{n} arquivos baixados",
     "Select a video to watch it, then download it or open it on YouTube where available.": "Selecione um vídeo para assistir e, quando disponível, baixe-o ou abra-o no YouTube.",
@@ -370,7 +382,7 @@ window.PORTAL_I18N.pt = {
     "Share view": "Compartilhar visualização",
     "Ships in POP display": "Enviado em expositor POP",
     "Ships in a retail-ready POP display — one retail box shown per colorway. See SKU details for inner-pack &amp; master-carton quantities.": "Enviado em expositor POP pronto para o ponto de venda — é mostrada uma caixa individual por variante de cor. Consulte os detalhes do SKU para as quantidades de inner-pack &amp; caixa master.",
-    "Each colorway ships in its own retail-ready POP display — see SKU details for inner-pack &amp; master-carton quantities.": "Cada cor é enviada em seu próprio display POP pronto para a venda — veja os detalhes do SKU para as quantidades por pacote interno e caixa master.",
+    "Each colorway ships in its own retail-ready POP display — see SKU details for inner-pack &amp; master-carton quantities.": "Cada cor é enviada em seu próprio expositor POP pronto para a venda — veja os detalhes do SKU para as quantidades por pacote interno e caixa master.",
     "Ships in a retail-ready POP display — see SKU details for inner-pack &amp; master-carton quantities.": "Enviado em expositor POP pronto para o ponto de venda — consulte os detalhes do SKU para as quantidades de inner-pack &amp; caixa master.",
     "Ships in single retail boxes — no POP display. See SKU details for master-carton quantities.": "Enviado em caixas individuais — sem expositor POP. Consulte os detalhes do SKU para as quantidades de caixa master.",
     "Single Retail Packaging": "Embalagem individual",
@@ -413,16 +425,17 @@ window.PORTAL_I18N.pt = {
           "Equipado com uma bateria recarregável de 1.250mAh, o Micro II oferece até 120 sessões por carga, com carregamento rápido USB-C em menos de 60 minutos. Três níveis de temperatura otimizados — LOW a cerca de 295°F, MEDIUM a 340°F e HIGH a 395°F — permitem ajustar a sessão para um sabor suave, desempenho equilibrado ou maior produção de vapor.",
           "Um atomizador cerâmico de 0,8Ω de alta qualidade garante desempenho constante com concentrados, enquanto o fluxo de ar ajustável dá ainda mais controle sobre cada tragada. Escolha entre o Modo Sessão de 20 segundos, com aquecimento automático, ou o Aquecimento Manual, com até 25 segundos de controle direto.",
           "A tela digital integrada mantém bateria, temperatura e status de aquecimento sempre à vista, enquanto a vibração avisa quando o Micro II atinge a temperatura. Um corpo resistente em alumínio anodizado, a operação com um só botão, o carregamento simultâneo e o desligamento automático em 10 minutos tornam o uso diário muito simples.",
-          "Use a ponteira de silicone inclusa para uma configuração compacta, ou amplie a experiência com o G Pen Micro II Sidecar e o adaptador para rig de 14 mm, disponíveis separadamente, para sessões filtradas com água em casa ou onde estiver.",
+          "Use a piteira de silicone inclusa para uma configuração compacta, ou amplie a experiência com o G Pen Micro II Sidecar e o adaptador para rig de 14 mm, disponíveis separadamente, para sessões filtradas com água em casa ou onde estiver.",
           "Mais de uma década depois de o microG original ajudar a definir a vaporização portátil de concentrados, o Micro II leva a experiência Micro a uma nova geração, tudo por $49.95."
         ],
         "box": {
           "contents": [
             "Bateria G Pen Micro II",
             "Tanque cerâmico G Pen Micro II",
-            "Ponteira de silicone",
+            "Piteira de silicone",
             "*Sidecar do Micro II vendido separadamente",
-            "*Adaptador para rig de 14 mm do Micro II vendido separadamente"
+            "*Adaptador para rig de 14 mm do Micro II vendido separadamente",
+            "*Cabo de carregamento USB-C não incluído"
           ]
         },
         "specs": [
@@ -495,7 +508,7 @@ window.PORTAL_I18N.pt = {
             "Alumínio anodizado"
           ],
           [
-            "Ponteira",
+            "Piteira",
             "Silicone"
           ],
           [
@@ -594,18 +607,19 @@ window.PORTAL_I18N.pt = {
         "Conheça o novíssimo G Pen Melt Hot Knife — o menor hot knife do mercado e a maneira mais rápida e limpa de preparar seus concentrados. Com apenas 3,94 in de altura, 0,5 in de largura e 0,25 in de profundidade, o Melt é ultracompacto, ultraportátil e feito para desaparecer em qualquer bolso ou kit de viagem.",
         "Projetado para recolher o material sem sujeira e liberar gotas suaves e controladas, o Melt torna as situações mais pegajosas fáceis como manteiga. A ponta de cerâmica de aquecimento rápido fica pronta em instantes para transferências perfeitas sempre. Sem ferramentas grudentas. Sem desastres de reclaim. Sem complicação.",
         "E agora, com carregamento pass-through USB-C, você pode continuar usando o Melt mesmo enquanto ele está conectado — porque a única coisa pior do que uma ferramenta de dab sem bateria é ficar esperando ela carregar.",
-        "Com corpo de alumínio elegante, porta USB-C universal e a silhueta característica da G Pen, o Melt é seu novo essencial do dia a dia — seja para encher um rig, reabastecer um G Pen Micro+ ou preparar seu G Pen Hyer.",
+        "Com corpo de alumínio elegante, porta USB-C universal e a silhueta característica da G Pen, o Melt é seu novo essencial do dia a dia — seja para encher um rig ou abastecer seu G Pen Micro II.",
         "Tamanho pequeno. Potência de sobra. Zero sujeira. Sempre pronto."
       ],
       "highlights": [
         "O menor hot knife do mercado",
         "Ponta de cerâmica de aquecimento rápido",
+        "Bateria de 160mAh",
         "Carregamento pass-through USB-C",
         "Corpo de alumínio elegante",
         "Ultracompacto: 3,94 × 0,5 × 0,25 in",
         "Recolhe e transfere sem sujeira",
         "Ideal para bolso e kit de viagem",
-        "Compatível com rigs, Micro+, Hyer"
+        "Compatível com rigs e com o G Pen Micro II"
       ],
       "box": {
         "contents": [
@@ -684,7 +698,7 @@ window.PORTAL_I18N.pt = {
       "warranty": "Garantia limitada — consulte a política",
       "fullDescription": [
         "Procurando a melhor bateria para cartuchos 510 para sessões discretas em qualquer lugar? Conheça a Bateria para Cartuchos 510 G Pen Hydout — uma bateria de vape compacta e camuflada para cartuchos 510 que entrega desempenho de verdade sem entregar o seu jogo.",
-        "Pequena no tamanho e grande no desempenho, ela traz uma tampa magnética oculta para a piteira, que mantém o cartucho discreto e protegido da luz (sim, isso ajuda a preservar a qualidade do óleo), bateria de 400mAh, voltagem ajustável e um visor LED de alto brilho para você ter domínio total sobre cada tragada. Compatível com a maioria dos cartuchos de rosca 510 de até 2g, a Hydout é perfeita para sessões suaves e personalizáveis—onde quer que você esteja."
+        "Pequena no tamanho e grande no desempenho, ela traz uma tampa magnética oculta para a piteira, que mantém o cartucho discreto e protegido da luz (sim, isso ajuda a preservar a qualidade do óleo), bateria de 400mAh, voltagem ajustável e um visor LED de alto brilho para você ter domínio total sobre cada tragada. A ativação por inalação deixa cada tragada totalmente livre de botões, e o carregamento pass-through USB-C mantém o dispositivo pronto para uso mesmo enquanto está conectado à tomada. Compatível com a maioria dos cartuchos de rosca 510 de até 2g, a Hydout é perfeita para sessões suaves e personalizáveis—onde quer que você esteja."
       ],
       "highlights": [
         "Tampa magnética oculta para a piteira",
@@ -740,7 +754,7 @@ window.PORTAL_I18N.pt = {
       "warranty": "Garantia limitada — consulte a política",
       "fullDescription": [
         "A G Pen Hydout Retro combina um elegante acabamento translúcido inspirado nos anos 90, que deixa o interior à vista, com a engenharia refinada por trás da bateria 510 mais discreta da G Pen. Sua carcaça magnética envolve o cartucho para protegê-lo do desgaste do dia a dia, mantendo seu conjunto visualmente limpo e minimalista.",
-        "Projetada para ser versátil, a Hydout inclui configurações de voltagem variável para um controle de calor personalizado e uma função de pré-aquecimento de 1,8V que aquece concentrados mais densos antes do uso. Esta edição Retro também acrescenta a ativação por inalação, que deixa cada tragada totalmente livre de botões, e o carregamento pass-through USB-C, que mantém o dispositivo pronto para uso mesmo enquanto está conectado à tomada.",
+        "Projetada para ser versátil, a Hydout inclui configurações de voltagem variável para um controle de calor personalizado e uma função de pré-aquecimento de 1,8V que aquece concentrados mais densos antes do uso. A Hydout Retro traz a ativação por inalação, que deixa cada tragada totalmente livre de botões, e o carregamento pass-through USB-C, que mantém o dispositivo pronto para uso mesmo enquanto está conectado à tomada.",
         "Com carregamento USB-C rápido, uma câmara de cartucho justa e sem folgas, e compatibilidade com a maioria dos cartuchos 510, a Hydout Retro entrega desempenho moderno sob sua carcaça translúcida nostálgica.",
         "*Cartucho 510 não incluído",
         "**Carregador USB-C não incluído"
@@ -838,10 +852,10 @@ window.PORTAL_I18N.pt = {
       ]
     },
     "Elite II": {
-      "description": "Vaporizador premium de erva seca por convecção total, que oferece sabor puro e vapor denso com controle preciso de temperatura.",
+      "description": "Vaporizador premium de erva seca com aquecimento híbrido por convecção e condução, que oferece sabor puro e vapor denso com controle preciso de temperatura.",
       "warranty": "Garantia limitada de 2 anos",
       "highlights": [
-        "Aquecimento por convecção total",
+        "Aquecimento híbrido por convecção + condução",
         "Controle preciso de temperatura",
         "Câmara cerâmica de grande capacidade"
       ]

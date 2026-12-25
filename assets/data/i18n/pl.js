@@ -285,6 +285,18 @@ window.PORTAL_I18N.pl = {
     "Sidecar Showerhead": "Sidecar z dyfuzorem",
     "Packaged Unit Weight": "Waga produktu w opakowaniu",
     "Packaged Unit Dimensions": "Wymiary produktu w opakowaniu",
+    "Device Dimensions": "Wymiary urządzenia",
+    "Device Weight": "Waga urządzenia",
+    "Renders": "Rendery",
+    "Web Renders": "Rendery internetowe",
+    "Video": "Film",
+    "Photo": "Zdjęcie",
+    "Logo": "Logo",
+    "Branding": "Branding",
+    "Sales Sheet": "Karta sprzedażowa",
+    "Primary": "Menu główne",
+    "Required": "Wymagane",
+    "This zip does not include: {names}. Open each folder to download it.": "Ten plik zip nie zawiera: {names}. Otwórz każdy folder, aby go pobrać.",
     "Downloaded {n} file": "Pobrano plików: {n}",
     "Downloaded {n} files": "Pobrano plików: {n}",
     "Select a video to watch it, then download it or open it on YouTube where available.": "Wybierz film, aby go obejrzeć, a następnie pobierz go lub otwórz w YouTube, jeśli jest dostępny.",
@@ -419,7 +431,7 @@ window.PORTAL_I18N.pl = {
       "highlights": [
         "Trzy ustawienia temperatury — LOW ~295°F, MEDIUM ~340°F, HIGH ~395°F",
         "Nagrzewanie w 5 sekund",
-        "Session Mode (20 s) + grzanie ręczne (do 25 s)",
+        "Tryb sesji (20 s) + grzanie ręczne (do 25 s)",
         "Regulowany przepływ powietrza — od otwartego do ograniczonego",
         "Ceramiczny atomizer 0,8 Ω",
         "Wyświetlacz cyfrowy — temperatura, stan grzania, bateria",
@@ -435,7 +447,7 @@ window.PORTAL_I18N.pl = {
       "fullDescription": [
         "G Pen Micro II to nowe wcielenie kultowego waporyzatora do koncentratów Micro — z większą mocą, precyzją i kontrolą w kompaktowej obudowie, która zmieści się w kieszeni.",
         "Micro II zasila akumulator 1250 mAh, który zapewnia do 120 sesji na jednym ładowaniu, a szybkie ładowanie USB-C trwa poniżej 60 minut. Trzy zoptymalizowane ustawienia temperatury — LOW około 295°F, MEDIUM 340°F i HIGH 395°F — pozwalają dopasować sesję do łagodnego smaku, zrównoważonego działania lub gęstszej pary.",
-        "Wysokiej klasy ceramiczny atomizer 0,8 Ω zapewnia stabilną pracę z koncentratami, a regulowany przepływ powietrza daje jeszcze większą kontrolę nad każdym zaciągnięciem. Wybierz 20-sekundowy cykl Session Mode z wygodnym automatycznym grzaniem albo grzanie ręczne do 25 sekund z bezpośrednią kontrolą.",
+        "Wysokiej klasy ceramiczny atomizer 0,8 Ω zapewnia stabilną pracę z koncentratami, a regulowany przepływ powietrza daje jeszcze większą kontrolę nad każdym zaciągnięciem. Wybierz 20-sekundowy cykl w trybie sesji z wygodnym automatycznym grzaniem albo grzanie ręczne do 25 sekund z bezpośrednią kontrolą.",
         "Wbudowany wyświetlacz cyfrowy pokazuje na pierwszy rzut oka stan baterii, temperaturę i stan grzania, a wibracja informuje, że Micro II osiągnął temperaturę. Wytrzymały korpus z anodowanego aluminium, prosta obsługa jednym przyciskiem, ładowanie przelotowe i automatyczne wyłączenie po 10 minutach sprawiają, że codzienne użytkowanie nie wymaga wysiłku.",
         "Używaj dołączonego silikonowego ustnika, by zachować kompaktowy zestaw, albo rozszerz możliwości o sprzedawane osobno G Pen Micro II Sidecar i 14 mm Rig Adapter, aby cieszyć się sesjami z filtracją wodną w domu i w podróży.",
         "Ponad dekadę po tym, jak oryginalny microG pomógł zdefiniować przenośną waporyzację koncentratów, Micro II przenosi doświadczenie Micro w nową generację — a wszystko to za $49.95."
@@ -446,7 +458,8 @@ window.PORTAL_I18N.pl = {
           "Ceramiczny zbiornik G Pen Micro II",
           "Silikonowy ustnik",
           "*Micro II Sidecar sprzedawany osobno",
-          "*Micro II 14 mm Rig Adapter sprzedawany osobno"
+          "*Micro II 14 mm Rig Adapter sprzedawany osobno",
+          "*Kabel do ładowania USB-C nie jest dołączony"
         ]
       },
       "specs": [
@@ -487,7 +500,7 @@ window.PORTAL_I18N.pl = {
           "5 sekund"
         ],
         [
-          "Session Mode",
+          "Tryb sesji",
           "20-sekundowy cykl grzania (z nagrzewaniem)"
         ],
         [
@@ -616,19 +629,20 @@ window.PORTAL_I18N.pl = {
       "highlights": [
         "Najmniejszy hot knife na rynku",
         "Szybko nagrzewająca się ceramiczna końcówka",
+        "Bateria 160 mAh",
         "Ładowanie przelotowe USB-C",
         "Smukły korpus z aluminium",
         "Ultrakompaktowy: 3,94 × 0,5 × 0,25 cala",
         "Czyste nabieranie i dozowanie",
         "Zmieści się w kieszeni i w zestawie podróżnym",
-        "Współpracuje z rigami, Micro+ i Hyer"
+        "Współpracuje z rigami i G Pen Micro II"
       ],
       "warranty": "Ograniczona gwarancja — zobacz warunki",
       "fullDescription": [
         "Poznaj zupełnie nowy G Pen Melt Hot Knife — najmniejszy hot knife na rynku oraz najszybszy i najczystszy sposób na przygotowanie koncentratów. Melt ma zaledwie 3,94 cala wysokości, 0,5 cala szerokości i 0,25 cala głębokości — jest ultrakompaktowy, ultraprzenośny i zniknie w każdej kieszeni lub zestawie podróżnym.",
         "Melt został zaprojektowany z myślą o czystym nabieraniu oraz płynnym, kontrolowanym dozowaniu, dzięki czemu nawet najbardziej lepkie sytuacje stają się dziecinnie proste. Szybko nagrzewająca się ceramiczna końcówka nagrzewa się błyskawicznie, zapewniając idealne przenoszenie za każdym razem. Żadnych lepkich narzędzi. Żadnych katastrof z reclaimem. Żadnego mocowania się.",
         "A teraz, dzięki ładowaniu przelotowemu USB-C, możesz korzystać z Melt nawet podczas ładowania — bo jedyne, co jest gorsze od rozładowanego narzędzia do dabów, to czekanie, aż się naładuje.",
-        "Dzięki smukłemu aluminiowemu korpusowi, uniwersalnemu portowi USB-C i charakterystycznej sylwetce G Pen Melt staje się Twoim nowym niezbędnikiem na co dzień — niezależnie od tego, czy napełniasz riga, uzupełniasz G Pen Micro+, czy przygotowujesz G Pen Hyer.",
+        "Dzięki smukłemu aluminiowemu korpusowi, uniwersalnemu portowi USB-C i charakterystycznej sylwetce G Pen Melt staje się Twoim nowym niezbędnikiem na co dzień — niezależnie od tego, czy napełniasz riga, czy G Pen Micro II.",
         "Mały rozmiar. Duża moc. Zero bałaganu. Zawsze gotowy."
       ],
       "box": {
@@ -718,11 +732,11 @@ window.PORTAL_I18N.pl = {
       "warranty": "Ograniczona gwarancja — zobacz warunki",
       "fullDescription": [
         "Szukasz najlepszej baterii do kartridży 510 na dyskretne sesje w biegu? Poznaj G Pen Hydout 510 Cartridge Battery — kompaktową, ukrytą baterię do kartridży 510, która zapewnia solidną wydajność bez zwracania na siebie uwagi.",
-        "Ta kieszonkowa moc ma ukrytą magnetyczną osłonę ustnika, która zapewnia dyskrecję i chroni kartridż przed światłem (tak, pomaga to zachować jakość olejku), baterię 400 mAh, regulowane napięcie i jasny wyświetlacz LED, dający pełną kontrolę nad każdym zaciągnięciem. Hydout jest kompatybilny z większością kartridży z gwintem 510 do 2 g i idealnie sprawdza się podczas płynnych, dopasowanych sesji — gdziekolwiek jesteś."
+        "Ta kieszonkowa moc ma ukrytą magnetyczną osłonę ustnika, która zapewnia dyskrecję i chroni kartridż przed światłem (tak, pomaga to zachować jakość olejku), baterię 400 mAh, regulowane napięcie i jasny wyświetlacz LED, dający pełną kontrolę nad każdym zaciągnięciem. Dzięki aktywacji wdechem każde zaciągnięcie odbywa się bez przycisków, a ładowanie przelotowe USB-C sprawia, że urządzenie jest gotowe do użycia nawet podczas ładowania. Hydout jest kompatybilny z większością kartridży z gwintem 510 do 2 g i idealnie sprawdza się podczas płynnych, dopasowanych sesji — gdziekolwiek jesteś."
       ],
       "box": {
         "contents": [
-          "1x G Pen Hydout 510 Cartridge Battery",
+          "1x Bateria G Pen Hydout do kartridży 510",
           "1x Magnetyczna osłona ustnika",
           "Kartridż 510 nie jest dołączony",
           "Kabel do ładowania USB-C nie jest dołączony"
@@ -774,7 +788,7 @@ window.PORTAL_I18N.pl = {
       "warranty": "Ograniczona gwarancja — zobacz warunki",
       "fullDescription": [
         "G Pen Hydout Retro łączy eleganckie, przezroczyste wykończenie inspirowane latami 90. z dopracowaną konstrukcją najdyskretniejszej baterii 510 od G Pen. Magnetyczna obudowa otacza kartridż, chroniąc go przed codziennym zużyciem, a cały zestaw pozostaje minimalistyczny i schludny.",
-        "Hydout, zaprojektowany z myślą o wszechstronności, oferuje zmienne ustawienia napięcia do precyzyjnej kontroli grzania oraz funkcję podgrzewania 1,8 V, która rozgrzewa gęstsze koncentraty przed użyciem. Edycja Retro dodaje też aktywację wdechem, dzięki której każde zaciągnięcie odbywa się bez przycisków, oraz ładowanie przelotowe USB-C, które sprawia, że urządzenie jest gotowe do użycia nawet podczas ładowania.",
+        "Hydout, zaprojektowany z myślą o wszechstronności, oferuje zmienne ustawienia napięcia do precyzyjnej kontroli grzania oraz funkcję podgrzewania 1,8 V, która rozgrzewa gęstsze koncentraty przed użyciem. Hydout Retro wyposażono w aktywację wdechem, dzięki której każde zaciągnięcie odbywa się bez przycisków, oraz ładowanie przelotowe USB-C, które sprawia, że urządzenie jest gotowe do użycia nawet podczas ładowania.",
         "Dzięki szybkiemu ładowaniu USB-C, ciasno dopasowanej, niegrzechoczącej komorze na kartridż i kompatybilności z większością kartridży 510 Hydout Retro oferuje nowoczesną wydajność pod nostalgiczną, przezroczystą obudową.",
         "*Kartridż 510 nie jest dołączony",
         "**Ładowarka USB-C nie jest dołączona"
@@ -862,9 +876,9 @@ window.PORTAL_I18N.pl = {
       "warranty": "2 lata ograniczonej gwarancji"
     },
     "Elite II": {
-      "description": "Wysokiej klasy waporyzator do suszu z pełną konwekcją, zapewniający czysty smak i gęstą parę przy precyzyjnej kontroli temperatury.",
+      "description": "Wysokiej klasy waporyzator do suszu z hybrydowym grzaniem konwekcyjno-kondukcyjnym, zapewniający czysty smak i gęstą parę przy precyzyjnej kontroli temperatury.",
       "highlights": [
-        "Grzanie w pełni konwekcyjne",
+        "Hybrydowe grzanie: konwekcja + kondukcja",
         "Precyzyjna kontrola temperatury",
         "Pojemna komora ceramiczna"
       ],

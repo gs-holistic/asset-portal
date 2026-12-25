@@ -275,6 +275,18 @@ window.PORTAL_I18N.de = {
     "Sidecar Showerhead": "Sidecar-Showerhead",
     "Packaged Unit Weight": "Gewicht der verpackten Einheit",
     "Packaged Unit Dimensions": "Abmessungen der verpackten Einheit",
+    "Device Dimensions": "Geräteabmessungen",
+    "Device Weight": "Gerätegewicht",
+    "Renders": "Renderings",
+    "Web Renders": "Web-Renderings",
+    "Video": "Video",
+    "Photo": "Foto",
+    "Logo": "Logo",
+    "Branding": "Branding",
+    "Sales Sheet": "Verkaufsblatt",
+    "Primary": "Hauptmenü",
+    "Required": "Erforderlich",
+    "This zip does not include: {names}. Open each folder to download it.": "Dieses Zip enthält nicht: {names}. Öffnen Sie jeden Ordner, um ihn herunterzuladen.",
     "Downloaded {n} file": "{n} Datei heruntergeladen",
     "Downloaded {n} files": "{n} Dateien heruntergeladen",
     "Select a video to watch it, then download it or open it on YouTube where available.": "Wählen Sie ein Video aus, um es anzusehen, und laden Sie es herunter oder öffnen Sie es auf YouTube, sofern verfügbar.",
@@ -418,7 +430,8 @@ window.PORTAL_I18N.de = {
             "G Pen Micro II Keramiktank",
             "Silikonmundstück",
             "*Micro II Sidecar separat erhältlich",
-            "*Micro II 14-mm-Rig-Adapter separat erhältlich"
+            "*Micro II 14-mm-Rig-Adapter separat erhältlich",
+            "*USB-C Ladekabel nicht im Lieferumfang enthalten"
           ]
         },
         "specs": [
@@ -588,19 +601,20 @@ window.PORTAL_I18N.de = {
       "highlights": [
         "Kleinstes Hot Knife auf dem Markt",
         "Schnell aufheizende Keramikspitze",
+        "160 mAh Akku",
         "USB-C Pass-Through-Laden (Nutzung während des Ladens)",
         "Elegantes Aluminiumgehäuse",
         "Ultrakompakt: 3,94 × 0,5 × 0,25 in",
         "Portionieren und Auftragen ohne Sauerei",
         "Passt in jede Tasche und jedes Reise-Kit",
-        "Kompatibel mit Rigs, Micro+, Hyer"
+        "Kompatibel mit Rigs und dem G Pen Micro II"
       ],
       "warranty": "Eingeschränkte Garantie — siehe Garantiebedingungen",
       "fullDescription": [
         "Lernen Sie das brandneue G Pen Melt Hot Knife kennen — das kleinste Hot Knife auf dem Markt und der schnellste, sauberste Weg, Ihre Konzentrate vorzubereiten. Mit gerade einmal 3,94 Zoll Höhe, 0,5 Zoll Breite und 0,25 Zoll Tiefe ist Melt ultrakompakt, ultraportabel und verschwindet in jeder Tasche und jedem Reise-Kit.",
         "Entwickelt für sauberes Portionieren und geschmeidiges, kontrolliertes Auftragen, macht Melt aus klebrigen Situationen ein Kinderspiel. Die schnell aufheizende Keramikspitze ist sofort auf Temperatur und sorgt jedes Mal für den perfekten Transfer. Keine klebrigen Werkzeuge. Keine Reclaim-Katastrophen. Kein Gefummel.",
         "Und jetzt mit USB-C Pass-Through-Laden (Nutzung während des Ladens) können Sie Melt sogar am Kabel weiterverwenden — denn das Einzige, was schlimmer ist als ein leeres Dab-Werkzeug, ist darauf zu warten, dass es lädt.",
-        "Mit seinem eleganten Aluminiumgehäuse, dem universellen USB-C-Anschluss und der markanten G Pen Silhouette wird Melt zu Ihrem neuen Alltagsbegleiter — ob Sie ein Rig befüllen, einen G Pen Micro+ nachfüllen oder Ihren G Pen Hyer vorbereiten.",
+        "Mit seinem eleganten Aluminiumgehäuse, dem universellen USB-C-Anschluss und der markanten G Pen Silhouette wird Melt zu Ihrem neuen Alltagsbegleiter — ob Sie ein Rig oder Ihren G Pen Micro II befüllen.",
         "Kleines Format. Große Leistung. Null Sauerei. Immer bereit."
       ],
       "box": {
@@ -690,7 +704,7 @@ window.PORTAL_I18N.de = {
       "warranty": "Eingeschränkte Garantie — siehe Garantiebedingungen",
       "fullDescription": [
         "Auf der Suche nach dem besten Akku für 510-Kartuschen für unauffällige Sessions unterwegs? Lernen Sie den G Pen Hydout 510 Cartridge Battery kennen — einen kompakten, verdeckten Vape-Akku für 510-Kartuschen, der ernsthafte Leistung liefert, ohne Sie auffliegen zu lassen.",
-        "Dieses Kraftpaket im Taschenformat bietet eine verdeckte magnetische Mundstückabdeckung, die Ihre Kartusche diskret hält und vor Licht schützt (ja, das hilft, die Ölqualität zu bewahren), einen 400 mAh Akku, einstellbare Spannung und ein helles LED-Display für volle Kontrolle über jeden Zug. Kompatibel mit den meisten 510-Gewinde-Kartuschen bis 2 g, ist der Hydout ideal für geschmeidige, individuell anpassbare Sessions — wo immer Sie sind."
+        "Dieses Kraftpaket im Taschenformat bietet eine verdeckte magnetische Mundstückabdeckung, die Ihre Kartusche diskret hält und vor Licht schützt (ja, das hilft, die Ölqualität zu bewahren), einen 400 mAh Akku, einstellbare Spannung und ein helles LED-Display für volle Kontrolle über jeden Zug. Die Zugaktivierung macht jeden Zug völlig tastenfrei, und dank USB-C Pass-Through-Laden bleibt das Gerät selbst am Kabel einsatzbereit. Kompatibel mit den meisten 510-Gewinde-Kartuschen bis 2 g, ist der Hydout ideal für geschmeidige, individuell anpassbare Sessions — wo immer Sie sind."
       ],
       "box": {
         "contents": [
@@ -746,7 +760,7 @@ window.PORTAL_I18N.de = {
       "warranty": "Eingeschränkte Garantie — siehe Garantiebedingungen",
       "fullDescription": [
         "Der G Pen Hydout Retro verbindet ein elegantes, durchsichtiges und von den 90ern inspiriertes transluzentes Finish mit der ausgefeilten Technik hinter G Pens diskretestem 510-Akku. Die magnetische Hülle umschließt Ihre Kartusche, schützt sie vor täglicher Beanspruchung und hält Ihr Setup optisch minimalistisch und clean.",
-        "Auf Vielseitigkeit ausgelegt, bietet der Hydout variable Spannungsstufen für individuelle Hitzekontrolle sowie eine 1,8V Vorheiz-Funktion, um dickflüssigere Konzentrate vor dem Gebrauch anzuwärmen. Diese Retro Edition ergänzt zudem die Zugaktivierung, die jeden Zug völlig tastenfrei macht, sowie USB-C Pass-Through-Laden (Nutzung während des Ladens), das Gerät bleibt also selbst am Kabel einsatzbereit.",
+        "Auf Vielseitigkeit ausgelegt, bietet der Hydout variable Spannungsstufen für individuelle Hitzekontrolle sowie eine 1,8V Vorheiz-Funktion, um dickflüssigere Konzentrate vor dem Gebrauch anzuwärmen. Der Hydout Retro bietet Zugaktivierung, die jeden Zug völlig tastenfrei macht, sowie USB-C Pass-Through-Laden (Nutzung während des Ladens), das Gerät bleibt also selbst am Kabel einsatzbereit.",
         "Mit schnellem USB-C Laden, einer passgenauen, klapperfreien Kartuschenkammer und Kompatibilität mit den meisten 510-Kartuschen liefert der Hydout Retro moderne Leistung unter nostalgisch transluzenter Hülle.",
         "*510-Kartusche nicht im Lieferumfang enthalten",
         "**USB-C Ladegerät nicht im Lieferumfang enthalten"
@@ -834,9 +848,9 @@ window.PORTAL_I18N.de = {
       "warranty": "2 Jahre eingeschränkte Garantie"
     },
     "Elite II": {
-      "description": "Ein Premium-Trockenkräuter-Vaporizer mit reiner Konvektion für puren Geschmack und dichten Dampf, mit präziser Temperatursteuerung.",
+      "description": "Ein Premium-Trockenkräuter-Vaporizer mit hybrider Konvektions-Konduktions-Heizung für puren Geschmack und dichten Dampf, mit präziser Temperatursteuerung.",
       "highlights": [
-        "Reine Konvektionsheizung",
+        "Hybride Konvektions- + Konduktionsheizung",
         "Präzise Temperatursteuerung",
         "Keramikkammer mit großem Fassungsvermögen"
       ],

@@ -111,7 +111,7 @@ window.PORTAL_I18N.fr = {
     "Retail POP Display UPC": "UPC du présentoir POP",
     "Ships In Retail POP Display": "Expédié en présentoir POP",
     "Units Per POP Display": "Unités par présentoir POP",
-    "Units Per Master Case": "Unités par carton principal",
+    "Units Per Master Case": "Unités par carton master",
     "Case Weight": "Poids du carton",
     "Case Dimensions": "Dimensions du carton",
     "HTS (Harmonized Tariff Schedule) Code": "Code HTS (nomenclature tarifaire harmonisée)",
@@ -180,7 +180,7 @@ window.PORTAL_I18N.fr = {
     "Store Name": "Nom de la boutique",
     "Store name": "Nom de la boutique",
     "Submit Request": "Envoyer la demande",
-    "Try a product name (Dash), a file type (PNG, MP4), a category (lifestyle, packaging), or “catalog”.": "Essayez un nom de produit (Dash), un type de fichier (PNG, MP4), une catégorie (lifestyle, packaging) ou « catalogue ».",
+    "Try a product name (Dash), a file type (PNG, MP4), a category (lifestyle, packaging), or “catalog”.": "Essayez un nom de produit (Dash), un type de fichier (PNG, MP4), une catégorie (lifestyle, emballage) ou « catalogue ».",
     "View all →": "Tout voir →",
     "Website": "Site web",
     "Yes": "Oui",
@@ -277,6 +277,18 @@ window.PORTAL_I18N.fr = {
     "Sidecar Showerhead": "Sidecar à diffuseur",
     "Packaged Unit Weight": "Poids de l’unité emballée",
     "Packaged Unit Dimensions": "Dimensions de l’unité emballée",
+    "Device Dimensions": "Dimensions de l'appareil",
+    "Device Weight": "Poids de l'appareil",
+    "Renders": "Rendus",
+    "Web Renders": "Rendus web",
+    "Video": "Vidéo",
+    "Photo": "Photo",
+    "Logo": "Logo",
+    "Branding": "Image de marque",
+    "Sales Sheet": "Fiche de vente",
+    "Primary": "Principale",
+    "Required": "Obligatoire",
+    "This zip does not include: {names}. Open each folder to download it.": "Ce zip ne contient pas : {names}. Ouvrez chaque dossier pour le télécharger.",
     "Downloaded {n} file": "{n} fichier téléchargé",
     "Downloaded {n} files": "{n} fichiers téléchargés",
     "Select a video to watch it, then download it or open it on YouTube where available.": "Sélectionnez une vidéo pour la regarder, puis téléchargez-la ou ouvrez-la sur YouTube si disponible.",
@@ -314,7 +326,7 @@ window.PORTAL_I18N.fr = {
     "Official Product Description": "Description officielle du produit",
     "Opening Dropbox download…": "Ouverture du téléchargement Dropbox…",
     "Order materials": "Commander des supports",
-    "Packaging": "Packaging",
+    "Packaging": "Emballage",
     "Prev": "Préc.",
     "This video can't be played in the browser.": "Cette vidéo ne peut pas être lue dans le navigateur.",
     "Use Download below to save it": "Utilisez Télécharger ci-dessous pour l'enregistrer",
@@ -368,7 +380,7 @@ window.PORTAL_I18N.fr = {
     "Share view": "Partager la vue",
     "Ships in POP display": "Livré en présentoir POP",
     "Ships in a retail-ready POP display — one retail box shown per colorway. See SKU details for inner-pack &amp; master-carton quantities.": "Livré en présentoir POP prêt à vendre — une boîte de vente illustrée par coloris. Voir les détails SKU pour les quantités par pack interne &amp; par carton master.",
-    "Each colorway ships in its own retail-ready POP display — see SKU details for inner-pack &amp; master-carton quantities.": "Chaque coloris est livré dans son propre présentoir POP prêt à la vente — consultez les détails SKU pour les quantités par lot intérieur et par carton principal.",
+    "Each colorway ships in its own retail-ready POP display — see SKU details for inner-pack &amp; master-carton quantities.": "Chaque coloris est livré dans son propre présentoir POP prêt à la vente — consultez les détails SKU pour les quantités par lot intérieur et par carton master.",
     "Ships in a retail-ready POP display — see SKU details for inner-pack &amp; master-carton quantities.": "Livré en présentoir POP prêt à vendre — voir les détails SKU pour les quantités par pack interne &amp; par carton master.",
     "Ships in single retail boxes — no POP display. See SKU details for master-carton quantities.": "Livré en boîtes de vente individuelles — sans présentoir POP. Voir les détails SKU pour les quantités par carton master.",
     "Single Retail Packaging": "Emballage de vente individuel",
@@ -420,7 +432,8 @@ window.PORTAL_I18N.fr = {
             "Réservoir céramique G Pen Micro II",
             "Embout en silicone",
             "*Sidecar du Micro II vendu séparément",
-            "*Adaptateur pour rig de 14 mm du Micro II vendu séparément"
+            "*Adaptateur pour rig de 14 mm du Micro II vendu séparément",
+            "*Câble de charge USB-C non inclus"
           ]
         },
         "specs": [
@@ -590,19 +603,20 @@ window.PORTAL_I18N.fr = {
       "highlights": [
         "Le plus petit hot knife du marché",
         "Pointe céramique à chauffe rapide",
+        "Batterie 160mAh",
         "Charge pass-through USB-C (utilisable pendant la charge)",
         "Corps en aluminium élégant",
         "Ultra-compact : 3,94 × 0,5 × 0,25 po",
         "Prélèvements et dépôts sans bavure",
         "Idéal pour la poche et le kit de voyage",
-        "Compatible rigs, Micro+, Hyer"
+        "Compatible avec les rigs et le G Pen Micro II"
       ],
       "warranty": "Garantie limitée — voir les conditions",
       "fullDescription": [
         "Découvrez le tout nouveau G Pen Melt Hot Knife : le plus petit hot knife du marché et la façon la plus rapide et la plus propre de préparer vos concentrés. Avec seulement 3,94 pouces de haut, 0,5 pouce de large et 0,25 pouce de profondeur, le Melt est ultra-compact, ultra-portable et conçu pour disparaître dans n'importe quelle poche ou kit de voyage.",
         "Pensé pour des prélèvements sans bavure et des dépôts précis et maîtrisés, le Melt transforme les manipulations collantes en un jeu d'enfant. Sa pointe céramique à chauffe rapide monte en température instantanément pour des transferts parfaits à chaque fois. Fini les outils poisseux. Fini les catastrophes de reclaim. Fini les gestes hésitants.",
         "Et désormais avec la charge pass-through USB-C (utilisable pendant la charge), vous pouvez continuer à utiliser le Melt même branché — parce que la seule chose pire qu'un outil à dab déchargé, c'est d'attendre qu'il se recharge.",
-        "Avec son corps en aluminium élégant, son port USB-C universel et la silhouette G Pen signature, le Melt devient votre indispensable du quotidien — que vous chargiez un rig, remplissiez un G Pen Micro+ ou prépariez votre G Pen Hyer.",
+        "Avec son corps en aluminium élégant, son port USB-C universel et la silhouette G Pen signature, le Melt devient votre indispensable du quotidien — que vous chargiez un rig ou remplissiez votre G Pen Micro II.",
         "Petit format. Grande puissance. Zéro bavure. Toujours prêt."
       ],
       "box": {
@@ -692,7 +706,7 @@ window.PORTAL_I18N.fr = {
       "warranty": "Garantie limitée — voir les conditions",
       "fullDescription": [
         "Vous cherchez la meilleure batterie pour cartouches 510 et des sessions discrètes en déplacement ? Découvrez la batterie pour cartouches 510 G Pen Hydout : une batterie compacte et dissimulée pour cartouches 510, qui offre de vraies performances sans jamais vous trahir.",
-        "Ce concentré de puissance format poche est doté d'un cache-embout magnétique dissimulé qui garde votre cartouche discrète et à l'abri de la lumière (oui, cela contribue à préserver la qualité de l'huile), d'une batterie 400mAh, d'une tension réglable et d'un écran LED lumineux pour un contrôle total sur chaque bouffée. Compatible avec la plupart des cartouches à filetage 510 jusqu'à 2 g, le Hydout est parfait pour des sessions douces et personnalisables — où que vous soyez."
+        "Ce concentré de puissance format poche est doté d'un cache-embout magnétique dissimulé qui garde votre cartouche discrète et à l'abri de la lumière (oui, cela contribue à préserver la qualité de l'huile), d'une batterie 400mAh, d'une tension réglable et d'un écran LED lumineux pour un contrôle total sur chaque bouffée. Le déclenchement à l'inspiration permet des bouffées entièrement sans bouton, et la charge pass-through USB-C garde l'appareil prêt même lorsqu'il est branché. Compatible avec la plupart des cartouches à filetage 510 jusqu'à 2 g, le Hydout est parfait pour des sessions douces et personnalisables — où que vous soyez."
       ],
       "box": {
         "contents": [
@@ -748,7 +762,7 @@ window.PORTAL_I18N.fr = {
       "warranty": "Garantie limitée — voir les conditions",
       "fullDescription": [
         "Le G Pen Hydout Retro associe une finition translucide transparente d'inspiration années 90 à l'ingénierie soignée de la batterie 510 la plus discrète de G Pen. Sa coque magnétique enveloppe votre cartouche pour la protéger de l'usure quotidienne tout en gardant votre setup visuellement épuré et minimaliste.",
-        "Pensé pour la polyvalence, le Hydout intègre des réglages de tension variable pour maîtriser la chauffe et une fonction de préchauffage 1,8V pour réchauffer les concentrés les plus épais avant utilisation. Cette édition Retro ajoute également le déclenchement à l'inspiration, pour des bouffées entièrement sans bouton, ainsi que la charge pass-through USB-C (utilisable pendant la charge), qui garde l'appareil prêt même lorsqu'il est branché.",
+        "Pensé pour la polyvalence, le Hydout intègre des réglages de tension variable pour maîtriser la chauffe et une fonction de préchauffage 1,8V pour réchauffer les concentrés les plus épais avant utilisation. Le Hydout Retro propose le déclenchement à l'inspiration, pour des bouffées entièrement sans bouton, ainsi que la charge pass-through USB-C (utilisable pendant la charge), qui garde l'appareil prêt même lorsqu'il est branché.",
         "Avec sa charge USB-C rapide, sa chambre à cartouche parfaitement ajustée et sans jeu, et sa compatibilité avec la plupart des cartouches 510, le Hydout Retro délivre des performances modernes sous une coque translucide nostalgique.",
         "*Cartouche 510 non incluse",
         "**Chargeur USB-C non inclus"
@@ -836,9 +850,9 @@ window.PORTAL_I18N.fr = {
       "warranty": "Garantie limitée de 2 ans"
     },
     "Elite II": {
-      "description": "Un vaporisateur à herbes sèches premium à convection intégrale, offrant une saveur pure et une vapeur dense avec un contrôle précis de la température.",
+      "description": "Un vaporisateur à herbes sèches premium à chauffe hybride par convection et conduction, offrant une saveur pure et une vapeur dense avec un contrôle précis de la température.",
       "highlights": [
-        "Chauffe à convection intégrale",
+        "Chauffe hybride convection + conduction",
         "Contrôle précis de la température",
         "Chambre en céramique grande capacité"
       ],

@@ -279,6 +279,18 @@ window.PORTAL_I18N.da = {
     "Sidecar Showerhead": "Sidecar-showerhead",
     "Packaged Unit Weight": "Vægt for pakket enhed",
     "Packaged Unit Dimensions": "Mål for pakket enhed",
+    "Device Dimensions": "Enhedens mål",
+    "Device Weight": "Enhedens vægt",
+    "Renders": "Renderinger",
+    "Web Renders": "Webrenderinger",
+    "Video": "Video",
+    "Photo": "Billede",
+    "Logo": "Logo",
+    "Branding": "Branding",
+    "Sales Sheet": "Salgsark",
+    "Primary": "Hovedmenu",
+    "Required": "Påkrævet",
+    "This zip does not include: {names}. Open each folder to download it.": "Denne zip-fil indeholder ikke: {names}. Åbn hver mappe for at downloade den.",
     "Downloaded {n} file": "{n} fil downloadet",
     "Downloaded {n} files": "{n} filer downloadet",
     "Select a video to watch it, then download it or open it on YouTube where available.": "Vælg en video for at se den, og download den eller åbn den på YouTube, hvor det er muligt.",
@@ -370,7 +382,7 @@ window.PORTAL_I18N.da = {
     "Share view": "Del visning",
     "Ships in POP display": "Leveres i POP-display",
     "Ships in a retail-ready POP display — one retail box shown per colorway. See SKU details for inner-pack &amp; master-carton quantities.": "Leveres i et butiksklart POP-display — der vises én detailæske pr. farvevariant. Se SKU-oplysningerne for antal pr. inderpakning og yderkarton.",
-    "Each colorway ships in its own retail-ready POP display — see SKU details for inner-pack &amp; master-carton quantities.": "Hver farve leveres i sin egen salgsklare POP-display — se SKU-detaljerne for antal pr. inderpakning og masterkarton.",
+    "Each colorway ships in its own retail-ready POP display — see SKU details for inner-pack &amp; master-carton quantities.": "Hver farve leveres i sin egen salgsklare POP-display — se SKU-detaljerne for antal pr. inderpakning og yderkarton.",
     "Ships in a retail-ready POP display — see SKU details for inner-pack &amp; master-carton quantities.": "Leveres i et butiksklart POP-display — se SKU-oplysningerne for antal pr. inderpakning og yderkarton.",
     "Ships in single retail boxes — no POP display. See SKU details for master-carton quantities.": "Leveres i enkelte detailæsker — uden POP-display. Se SKU-oplysningerne for antal pr. yderkarton.",
     "Single Retail Packaging": "Enkelt detailemballage",
@@ -401,7 +413,7 @@ window.PORTAL_I18N.da = {
       "highlights": [
         "Tre varmeindstillinger — LOW ~295°F, MEDIUM ~340°F, HIGH ~395°F",
         "Opvarmning på 5 sekunder",
-        "Session Mode (20 sek.) + manuel opvarmning (op til 25 sek.)",
+        "Sessionstilstand (20 sek.) + manuel opvarmning (op til 25 sek.)",
         "Justerbart luftflow — fra åbent til begrænset",
         "0,8 Ω keramisk forstøver",
         "Digitalt display — temperatur, opvarmningsstatus, batteri",
@@ -417,7 +429,7 @@ window.PORTAL_I18N.da = {
       "fullDescription": [
         "G Pen Micro II nytænker den ikoniske Micro-vaporizer til koncentrater med mere kraft, præcision og kontrol i et kompakt design, der passer i lommen.",
         "Micro II drives af et genopladeligt batteri på 1.250 mAh og giver op til 120 sessioner pr. opladning med USB-C-hurtigopladning på under 60 minutter. Tre optimerede temperaturindstillinger — LOW på ca. 295°F, MEDIUM på 340°F og HIGH på 395°F — lader dig indstille sessionen til blød smag, afbalanceret ydelse eller kraftigere dampproduktion.",
-        "En førsteklasses keramisk forstøver på 0,8 Ω giver ensartet ydelse med koncentrater, mens det justerbare luftflow giver dig endnu mere kontrol over hvert sug. Vælg mellem en 20 sekunders cyklus i Session Mode med bekvem automatisk opvarmning eller manuel opvarmning i op til 25 sekunder med direkte kontrol.",
+        "En førsteklasses keramisk forstøver på 0,8 Ω giver ensartet ydelse med koncentrater, mens det justerbare luftflow giver dig endnu mere kontrol over hvert sug. Vælg mellem en 20 sekunders cyklus i sessionstilstand med bekvem automatisk opvarmning eller manuel opvarmning i op til 25 sekunder med direkte kontrol.",
         "Det indbyggede digitale display viser batteri, temperatur og opvarmningsstatus med et hurtigt blik, og haptisk feedback fortæller dig, når Micro II har nået temperaturen. En robust krop i anodiseret aluminium, enkel betjening med én knap, pass-through-opladning og automatisk slukning efter 10 minutter gør hverdagsbrugen nem.",
         "Brug det medfølgende mundstykke i silikone til en kompakt løsning, eller udvid oplevelsen med G Pen Micro II Sidecar og 14 mm Rig Adapter, der sælges separat, til vandfiltrerede sessioner derhjemme eller på farten.",
         "Mere end ti år efter at den oprindelige microG var med til at definere bærbar fordampning af koncentrater, tager Micro II Micro-oplevelsen ind i en ny generation — alt sammen for $49.95."
@@ -428,7 +440,8 @@ window.PORTAL_I18N.da = {
           "G Pen Micro II keramisk tank",
           "Mundstykke i silikone",
           "*Micro II Sidecar sælges separat",
-          "*Micro II 14 mm Rig Adapter sælges separat"
+          "*Micro II 14 mm Rig Adapter sælges separat",
+          "*USB-C-opladerkabel medfølger ikke"
         ]
       },
       "specs": [
@@ -469,7 +482,7 @@ window.PORTAL_I18N.da = {
           "5 sekunder"
         ],
         [
-          "Session Mode",
+          "Sessionstilstand",
           "20 sekunders opvarmningscyklus (inkl. opvarmning)"
         ],
         [
@@ -598,19 +611,20 @@ window.PORTAL_I18N.da = {
       "highlights": [
         "Den mindste hot knife på markedet",
         "Keramisk spids med hurtig opvarmning",
+        "160 mAh batteri",
         "USB-C med pass-through-opladning",
         "Elegant krop i aluminium",
         "Ultrakompakt: 3,94 × 0,5 × 0,25 tommer",
         "Svinefri optagning og dosering",
         "Passer i lommen og rejsetasken",
-        "Fungerer med rigs, Micro+ og Hyer"
+        "Fungerer med rigs og G Pen Micro II"
       ],
       "warranty": "Begrænset garanti — se vilkårene",
       "fullDescription": [
         "Mød den helt nye G Pen Melt Hot Knife — den mindste hot knife på markedet og den hurtigste og reneste måde at forberede dine koncentrater på. Med kun 3,94 tommer i højden, 0,5 tommer i bredden og 0,25 tommer i dybden er Melt ultrakompakt, ultrabærbar og skabt til at forsvinde i enhver lomme eller rejsetaske.",
         "Melt er designet til svinefri optagning og jævn, kontrolleret dosering og gør klistrede situationer smørnemme. Den keramiske spids varmes op med det samme og giver perfekte overførsler hver gang. Ingen klistrede værktøjer. Ingen reclaim-katastrofer. Intet fumleri.",
         "Og nu med USB-C og pass-through-opladning kan du blive ved med at bruge Melt, også mens den er tilsluttet — for det eneste, der er værre end et afladet dab-værktøj, er at vente på, at det lader op.",
-        "Med sin elegante aluminiumskrop, universelle USB-C-port og G Pens karakteristiske silhuet er Melt din nye hverdagsfavorit — uanset om du fylder en rig, fylder en G Pen Micro+ op eller forbereder din G Pen Hyer.",
+        "Med sin elegante aluminiumskrop, universelle USB-C-port og G Pens karakteristiske silhuet er Melt din nye hverdagsfavorit — uanset om du fylder en rig eller din G Pen Micro II.",
         "Lille størrelse. Stor kraft. Intet svineri. Altid klar."
       ],
       "box": {
@@ -700,11 +714,11 @@ window.PORTAL_I18N.da = {
       "warranty": "Begrænset garanti — se vilkårene",
       "fullDescription": [
         "Leder du efter det bedste batteri til 510-patroner til diskrete sessioner på farten? Mød G Pen Hydout 510 Cartridge Battery — et kompakt, skjult vape-batteri til 510-patroner, der leverer seriøs ydelse uden at afsløre dig.",
-        "Denne lommestørrelse kraftpakke har et skjult magnetisk mundstykkedæksel, der holder patronen diskret og beskyttet mod lys (ja, det hjælper med at bevare oliens kvalitet), et batteri på 400 mAh, justerbar spænding og et klart LED-display, der giver fuld kontrol over hvert hit. Hydout er kompatibel med de fleste patroner med 510-gevind op til 2 g og er perfekt til bløde, tilpassede sessioner — uanset hvor du er."
+        "Denne lommestørrelse kraftpakke har et skjult magnetisk mundstykkedæksel, der holder patronen diskret og beskyttet mod lys (ja, det hjælper med at bevare oliens kvalitet), et batteri på 400 mAh, justerbar spænding og et klart LED-display, der giver fuld kontrol over hvert hit. Åndedrætsaktivering gør hvert sug helt knapfrit, og USB-C med pass-through-opladning holder enheden klar til brug, også mens den er tilsluttet. Hydout er kompatibel med de fleste patroner med 510-gevind op til 2 g og er perfekt til bløde, tilpassede sessioner — uanset hvor du er."
       ],
       "box": {
         "contents": [
-          "1x G Pen Hydout 510 Cartridge Battery",
+          "1x G Pen Hydout-batteri til 510-patroner",
           "1x Magnetisk mundstykkedæksel",
           "510-patron medfølger ikke",
           "USB-C-opladerkabel medfølger ikke"
@@ -756,7 +770,7 @@ window.PORTAL_I18N.da = {
       "warranty": "Begrænset garanti — se vilkårene",
       "fullDescription": [
         "G Pen Hydout Retro forener en elegant, gennemsigtig finish inspireret af 90'erne med den forfinede teknik bag G Pens mest diskrete 510-batteri. Den magnetiske skal omslutter patronen og beskytter den mod daglig slitage, samtidig med at udstyret ser minimalistisk og rent ud.",
-        "Hydout er designet til alsidighed og har variable spændingsindstillinger til tilpasset varmekontrol samt en forvarmningsfunktion på 1,8 V, der varmer tykkere koncentrater op før brug. Denne Retro-udgave tilføjer også åndedrætsaktivering, så hvert sug er helt knapfrit, og USB-C med pass-through-opladning, som holder enheden klar til brug, også mens den er tilsluttet.",
+        "Hydout er designet til alsidighed og har variable spændingsindstillinger til tilpasset varmekontrol samt en forvarmningsfunktion på 1,8 V, der varmer tykkere koncentrater op før brug. Hydout Retro har åndedrætsaktivering, så hvert sug er helt knapfrit, og USB-C med pass-through-opladning, som holder enheden klar til brug, også mens den er tilsluttet.",
         "Med hurtig USB-C-opladning, et tætsluttende patronkammer, der ikke rasler, og kompatibilitet med de fleste 510-patroner leverer Hydout Retro moderne ydelse under sin nostalgiske, gennemsigtige skal.",
         "*510-patron medfølger ikke",
         "**USB-C-oplader medfølger ikke"
@@ -844,9 +858,9 @@ window.PORTAL_I18N.da = {
       "warranty": "2 års begrænset garanti"
     },
     "Elite II": {
-      "description": "En førsteklasses vaporizer til tørrede urter med fuld konvektion, der giver ren smag og tæt damp med præcis temperaturkontrol.",
+      "description": "En førsteklasses vaporizer til tørrede urter med hybrid opvarmning ved konvektion og konduktion, der giver ren smag og tæt damp med præcis temperaturkontrol.",
       "highlights": [
-        "Opvarmning med fuld konvektion",
+        "Hybrid opvarmning: konvektion + konduktion",
         "Præcis temperaturkontrol",
         "Keramisk kammer med stor kapacitet"
       ],

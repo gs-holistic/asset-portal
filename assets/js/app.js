@@ -26,7 +26,7 @@
   var LANGS = { en: "English", es: "Español", de: "Deutsch", it: "Italiano", fr: "Français", pt: "Português (Brasil)",
                 sv: "Svenska", pl: "Polski", da: "Dansk" };
   function isLang(l) { return Object.prototype.hasOwnProperty.call(LANGS, l); }
-  var LANG_VER = "20261224a";   // bump with the other asset tokens
+  var LANG_VER = "20261224b";   // bump with the other asset tokens
   // Load a language pack once. English is a no-op (it IS the source).
   var _langLoading = {};
   function loadLangPack(l, cb) {
@@ -49,7 +49,7 @@
     try {
       // A ?lang= link wins, and it STICKS: persist it, otherwise a recipient of a
       // translated link drops back to English the moment they refresh or navigate.
-      var q = (location.search.match(/[?&]lang=([a-z]{2})\b/) || [])[1];
+      var q = ((location.search.match(/[?&]lang=([a-z]{2})\b/i) || [])[1] || "").toLowerCase();
       if (q && isLang(q)) { try { localStorage.setItem("portal_lang", q); } catch (e2) {} return q; }
       var s = localStorage.getItem("portal_lang");
       // hasOwnProperty, not LANGS[s] — a stored "constructor"/"toString" is truthy
@@ -152,7 +152,7 @@
   };
   var REGION_ORDER = ["US", "CA", "EU"];
   var CA_TZ = /^(Canada\/|America\/(Toronto|Montreal|Vancouver|Edmonton|Winnipeg|Regina|Swift_Current|Halifax|Glace_Bay|Moncton|Goose_Bay|St_Johns|Whitehorse|Dawson|Dawson_Creek|Fort_Nelson|Creston|Yellowknife|Inuvik|Iqaluit|Pangnirtung|Rankin_Inlet|Resolute|Cambridge_Bay|Atikokan|Coral_Harbour|Rainy_River|Thunder_Bay|Nipigon|Blanc-Sablon)$)/;
-  var EU_TZ = /^(Europe\/|Atlantic\/(Canary|Madeira|Azores|Faroe|Faeroe|Reykjavik)$|Arctic\/Longyearbyen$)/;
+  var EU_TZ = /^(Europe\/|Atlantic\/(Canary|Madeira|Azores|Faroe|Faeroe|Reykjavik)$|Arctic\/Longyearbyen$|Asia\/(Nicosia|Famagusta)$)/;
   var EU_LANG = /-(AT|BE|BG|CH|CY|CZ|DE|DK|EE|ES|FI|FR|GB|GR|HR|HU|IE|IS|IT|LI|LT|LU|LV|MT|NL|NO|PL|PT|RO|SE|SI|SK)$/i;
   function isRegion(r) { return own(REGIONS, r); }
   function detectRegion() {
@@ -209,14 +209,23 @@
   function setRegion(r) {
     if (!isRegion(r)) return;
     try { localStorage.setItem("portal_region", r); } catch (e) {}
-    var same = r === state.region;
     state.region = r; state.regionAuto = false;
-    if (same) { route(); return; }
     var dv = $("#detail"), y = window.pageYOffset;
     keepDetail = (detailState && dv && dv.style.display !== "none") ? detailState() : null;
     route();
+    syncURL();   // drops a ?region= from the link, or a reload would undo this choice
     if (y) window.scrollTo(0, y);
     var b = $('.regionseg-b[data-region="' + r + '"]'); if (b) b.focus({ preventScroll: true });
+  }
+
+  // The approved product copy quotes the US MSRP ("now just $49.95"), in every
+  // language pack. Show that figure in the visitor's pricing region, like the
+  // MSRP above it. Left alone when the region's price list has no price.
+  function proseFor(info) {
+    var us = info.msrpRegion && info.msrpRegion.US, now = us != null && msrpFor(info);
+    return (info.fullDescription || []).map(function (t) {
+      return now ? t.split("$" + Number(us).toFixed(2)).join(now) : t;
+    });
   }
 
   // Localized product prose (description / highlights / warranty).
@@ -252,13 +261,15 @@
   }
   var langSeq = 0;
   function setLang(l) {
-    if (!isLang(l) || l === state.lang) return;
+    if (!isLang(l)) return;
     // Fetch the pack BEFORE switching, so we never render a half-translated page.
     // If it fails to load we stay put rather than degrade.
     // The generation counter makes the LAST CLICK win: on a rapid double switch
     // the packs can resolve out of order, and without this the slower one lands
     // (and gets persisted), leaving the user in a language they didn't pick.
+    // Picking the current language again also counts: it cancels a pending switch.
     var my = ++langSeq;
+    if (l === state.lang) return;
     loadLangPack(l, function (ok) {
       if (my !== langSeq) return;   // superseded by a later click
       if (!ok && l !== "en") { toast("Couldn’t load that language — staying in " + LANGS[state.lang]); return; }
@@ -274,11 +285,12 @@
     var y = window.pageYOffset;
     state.lang = l;
     try { localStorage.setItem("portal_lang", l); } catch (e) {}
+    dismissLangBar();   // they have chosen; don't keep offering
     document.documentElement.lang = l;
     syncLangToggle();
     applyStaticI18n();
     labelLightbox();
-    _fileIndex = null;   // its haystacks embed translated text — rebuild in the new language
+    _fileIndex = null; pluralCache = {};   // its haystacks embed translated text — rebuild in the new language
     var dv = $("#detail");
     keepDetail = (detailState && dv && dv.style.display !== "none") ? detailState() : null;
     route();   // re-render whatever view is open, in the new language
@@ -628,20 +640,25 @@
     "dash-ii-retro-neon-green": "dash-ii-retro-collection",
     "dash-ii-retro-purple": "dash-ii-retro-collection",
   };
+  // The hash as the router reads it. Links come back from emails and ad tools with
+  // a trailing slash, capitals or "?utm_…" added, and should still open the page.
+  function routeHash() { return location.hash.replace(/^#/, "").replace(/\?.*$/, "").replace(/\/+$/, "").toLowerCase(); }
   function productFromHash() {
-    var h = location.hash.replace(/^#/, "").replace(/\?.*$/, "");
+    var h = routeHash();
     if (!h) return null;
     var parts = h.split("/"), brand = parts[0], slug = parts.slice(1).join("/");
-    slug = SLUG_ALIAS[slug] || slug;
+    if (own(SLUG_ALIAS, slug)) slug = SLUG_ALIAS[slug];
     return PRODUCTS.filter(function (p) { return p.brand === brand && slugify(p.name) === slug; })[0] || null;
   }
-  // When we change the hash ourselves we set this so the hashchange handler
-  // (which exists for browser back/forward + external deep links) skips a
-  // redundant re-render.
-  var ignoreHash = false;
+  // The hash of the view on screen. hashchange and popstate render only when the
+  // address differs from it, so our own navigation never renders twice, and Back
+  // works even when two history entries also differ by query (a search, a sort, a
+  // language switch): the browser then fires popstate but no hashchange.
+  var routedHash = null;
+  function markRouted() { routedHash = location.hash; }
   // Where the reader was on the home list, so Back (browser or "Back to library")
   // returns to that spot instead of the top.
-  var homeScroll = null;
+  var homeScroll = null, addScroll = 0;   // addScroll: same, for the older-products list
   function rememberHome() { var h = $("#home"); if (h && h.style.display !== "none") homeScroll = window.pageYOffset; }
   function restoreHome() {
     if (homeScroll == null) return;
@@ -659,23 +676,41 @@
   }
   function navTo(p) {
     rememberHome();
+    if ($("#additional").style.display === "block") addScroll = window.pageYOffset;
     openDetail(p);
     focusView($("#detail"));
     var h = productHash(p);
-    if (location.hash !== h) { ignoreHash = true; location.hash = h; }
+    if (location.hash !== h) location.hash = h;
+    markRouted();
   }
   // restore: true when the reader is going BACK to the list (not "start over").
   function navHome(restore) {
     renderHome();
     if (restore === true) restoreHome();
-    focusView($("#site-h1") && $("#site-h1").parentNode === document.body ? document.body : $("#home"));
+    focusHome();
     // pushState, not location.hash = "", which leaves a bare "#" in the address bar.
-    if (location.hash) { try { history.pushState(null, "", location.pathname + location.search); } catch (e) { ignoreHash = true; location.hash = ""; } }
+    if (location.hash) { try { history.pushState(null, "", location.pathname + location.search); } catch (e) { location.hash = ""; } }
+    markRouted();
+  }
+  function focusHome() { focusView($("#site-h1") && $("#site-h1").parentNode === document.body ? document.body : $("#home")); }
+  // Going back to the list: show the search or filter its address names, not the
+  // one last used. Sort, layout and language stay as the visitor left them.
+  function filtersFromURL() {
+    function param(k) {
+      var m = location.search.match(new RegExp("[?&]" + k + "=([^&]*)"));
+      try { return m ? decodeURIComponent(m[1]) : ""; } catch (e) { return ""; }
+    }
+    var t = param("t"), ff = param("ff");
+    state.query = param("q");
+    state.type = t && PRODUCTS.some(function (p) { return own(p.folders, t); }) ? t : "all";
+    state.fileFacet = state.query && FACET_ORDER.indexOf(ff) >= 0 ? ff : "";
+    syncControls();
   }
   // fromHistory: a hashchange (browser Back/Forward) — the only time the home
   // list's remembered scroll position should be put back.
-  function route(fromHistory) {
-    var parts = location.hash.replace(/^#/, "").split("/");
+  function route(fromHistory) { routeView(fromHistory); markRouted(); }
+  function routeView(fromHistory) {
+    var parts = routeHash().split("/");
     var mp = $("#materials-page"); if (mp && parts[0] !== "materials") mp.style.display = "none";
     var lp = $("#locator-page"); if (lp && parts[0] !== "locator") lp.style.display = "none";
     if (parts[0] !== "catalog") { catPushed = false; closeCatalog(); }
@@ -689,14 +724,24 @@
     // Shared catalog deep link: render home behind it, then open the viewer.
     if (parts[0] === "catalog" && parts[1]) { renderHome(); openCatalog(parts[1]); return; }
     if (parts[0] === "style" && own(BRANDS, parts[1])) { openStyleGuide(parts[1]); return; }
-    if (parts[0] === "additional" && own(BRANDS, parts[1])) { openAdditional(parts[1]); return; }
-    if (parts[0] === "materials") { openMaterials(); return; }
-    if (parts[0] === "locator") { openLocator(); return; }
+    if (parts[0] === "additional" && own(BRANDS, parts[1])) {
+      openAdditional(parts[1]);
+      if (fromHistory === true && addScroll) window.scrollTo({ top: addScroll, behavior: "instant" });
+      focusView($("#additional")); return;
+    }
+    if (parts[0] === "materials") {
+      openMaterials();
+      // Arriving from an "Order" tile already put focus on that piece's row.
+      if (!$("#materials-page").contains(document.activeElement)) focusView($("#materials-page"));
+      return;
+    }
+    if (parts[0] === "locator") { openLocator(); focusView($("#locator-page")); return; }
     // Old in-portal course links (#train/<brand>/<product>) predate G Pen Training
     // and are still out there on certificates and in emails. Forward them to that
     // product's course on the training site, or to its home if there is no match.
     if (parts[0] === "train") {
-      var tp = PRODUCTS.filter(function (x) { return x.brand === parts[1] && slugify(x.name) === parts.slice(2).join("/"); })[0];
+      var ts = parts.slice(2).join("/"); if (own(SLUG_ALIAS, ts)) ts = SLUG_ALIAS[ts];
+      var tp = PRODUCTS.filter(function (x) { return x.brand === parts[1] && slugify(x.name) === ts; })[0];
       location.replace(trainingCourseUrl(tp) || trainingSiteUrl(""));
       return;
     }
@@ -709,8 +754,12 @@
       if (booted) toast(tr("Page not found — showing all products"));
       else setTimeout(function () { toast(tr("Page not found — showing all products")); }, 400);
     }
+    if (fromHistory === true) filtersFromURL();
     renderHome();
-    if (fromHistory === true) restoreHome();
+    if (fromHistory === true) {
+      restoreHome();
+      if (catReturn) focusCatalogCard(); else focusHome();
+    }
   }
 
   // ---- clipboard -----------------------------------------------------------
@@ -762,7 +811,10 @@
   function typeLabel(t) {
     if (!t) return tr("Assets");
     var c = variantColor(t);
-    return c ? tr(c) + " · " + typeLabel1(variantBase(t)) : typeLabel1(t);
+    if (c) return tr(c) + " · " + typeLabel1(variantBase(t));
+    // Older products' folders ("Black / Lifestyle Photos"): translate each part.
+    if (String(t).indexOf(" / ") > 0) return String(t).split(" / ").map(function (x) { return tr(x); }).join(" / ");
+    return typeLabel1(t);
   }
   // Bind click + keyboard (Enter/Space) so role="button" elements are operable
   // by keyboard, not just mouse.
@@ -869,6 +921,7 @@
     $$("#sort-toggle button").forEach(function (b) { setPressed(b, b.getAttribute("data-sort") === state.sort); });
     $$("#view-mode button").forEach(function (b) { setPressed(b, b.getAttribute("data-layout") === state.layout); });
     var s = $("#search"); if (s && s.value !== state.query) s.value = state.query;
+    var x = $("#search-clear"); if (x) x.classList.toggle("show", !!(s && s.value));
   }
   function shareView() {
     var qs = buildQuery();
@@ -934,11 +987,24 @@
     doc: ["document", "pdf"], docs: ["document", "pdf"], catalogue: ["catalog"], catalogs: ["catalog"],
     packshot: ["packaging"], pack: ["packaging"], lifestyle: ["lifestyle", "hero"],
     jpeg: ["fmt:jpg"], transparent: ["fmt:png", "transparent"], gpen: ["g pen"],
+    emballage: ["packaging"], emballages: ["packaging"],
   };
+  // "grinders", "batteries": when nothing carries the plural, try the singular.
+  var pluralCache = {};
+  function singularOf(t) {
+    if (t.length < 4 || !/[^s]s$/.test(t)) return null;
+    if (!own(pluralCache, t)) {
+      pluralCache[t] = fileIndex().some(function (r) { return r.hay.indexOf(t) !== -1; }) ? null
+        : /ies$/.test(t) ? t.slice(0, -3) + "y" : t.slice(0, -1);
+    }
+    return pluralCache[t];
+  }
   // Expand one query term into itself + any synonyms (deduped).
   function termAliases(t) {
-    var syn = SEARCH_SYNONYMS[t];
-    if (!syn) return [t];
+    // Own keys only: a search for "constructor" found Object.prototype's and crashed.
+    var one = own(SEARCH_SYNONYMS, t) ? null : singularOf(t);
+    var syn = (own(SEARCH_SYNONYMS, t) ? SEARCH_SYNONYMS[t] : [])
+      .concat(one ? [one] : [], one && own(SEARCH_SYNONYMS, one) ? SEARCH_SYNONYMS[one] : []);
     var out = [t]; syn.forEach(function (s) { if (out.indexOf(s) === -1) out.push(s); });
     return out;
   }
@@ -953,10 +1019,16 @@
   }
   // Lower-case and strip accents, so "catalogo" finds "catálogo" and a
   // Portuguese keyboard's "vídeo" finds "video".
-  function fold(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  // ł, ø, æ and ß are letters of their own, so accent stripping misses them.
+  function fold(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/ł/g, "l").replace(/ø/g, "o").replace(/æ/g, "ae").replace(/ß/g, "ss");
+  }
+  // "Dash+" is also typed "dash plus".
+  function plusName(n) { return /\+/.test(n) ? " " + n.replace(/\+/g, " plus") : ""; }
   // Hyphens and underscores split words, so "one-sheet" finds "One Sheet".
   function queryTerms(q) {
-    return fold(q).replace(/[-_]+/g, " ").split(/\s+/).filter(Boolean);
+    return fold(q).replace(/[-_,"“”]+/g, " ").split(/\s+/).filter(Boolean);
   }
   // Pre-expand a query into alias groups once, for reuse across every candidate.
   function queryAliasGroups(q) { return queryTerms(q).map(termAliases); }
@@ -999,17 +1071,18 @@
             // " fmt:<format>" is what format aliases ("vector", "jpeg") match.
             hay: fold(fileLabel(file).replace(/[-_]+/g, " ") + " " + folder + " " + folderLabel(folder) + " " + tr(facetOf(folder, file)) + " " + (file.format || "") + " fmt:" + (file.format || "") + " " +
               (isSalesFolder(folder) || /one.?sheet/i.test(file.name || "") ? tr("Sales Assets") + " " + tr("One Sheet") + " one sheet sell sheet sales sheet " : "") +
-              p.name + " " + tr(p.name) + " " + p.category + " " + tr(p.category || "") + " " + BRANDS[p.brand].name)
+              ((instoreLabel(file) || {}).sku || file.sku || "") + " " +
+              p.name + plusName(p.name) + " " + tr(p.name) + " " + p.category + " " + tr(p.category || "") + " " + BRANDS[p.brand].name)
           });
         });
       });
       (p.videos || []).forEach(function (v) {
         out.push({
           product: p, brand: p.brand, folder: "How-to Videos", video: v,
-          file: { name: v.title, format: "Video", thumb: v.thumb, url: v.url, type: "video" },
+          file: { name: v.title, format: (v.mp4 || v.dlFile) ? "MP4" : "Video", thumb: v.thumb, url: v.mp4 || v.dlFile || v.url, type: "video" },
           label: v.title, kind: "Videos",
           subFn: function () { return p.name + " · " + tr("How-to video"); },
-          hay: fold(v.title + " " + tr(v.title) + " video how to " + tr("Videos") + " " + tr("How-to video") + " " + p.name + " " + BRANDS[p.brand].name)
+          hay: fold(v.title + " " + tr(v.title) + " video how to " + tr("Videos") + " " + tr("How-to video") + " " + p.name + plusName(p.name) + " " + BRANDS[p.brand].name)
         });
       });
     });
@@ -1019,7 +1092,7 @@
       out.push({
         brand: "gpen", folder: c.group || "Catalogs", kind: "Catalogs",
         label: nm, subFn: function () { return tr(c.group || "Catalog") + (c.region ? " · " + c.region : ""); },
-        openHash: "catalog/" + c.slug,
+        openHash: "catalog/" + c.slug, region: c.region,
         file: { name: nm, format: "PDF", thumb: c.thumb, url: c.file || c.url, file: c.file || null, type: "pdf" },
         hay: fold(c.title + " " + (c.region || "") + " " + (c.group || "") + " " + tr(c.group || "") + " catalog document pdf g pen " + tr("Catalog") + " " + tr("Catalogs"))
       });
@@ -1028,10 +1101,10 @@
     (window.PORTAL_INSTORE_GENERAL || []).forEach(function (m) {
       out.push({
         brand: "gpen", folder: "In-Store Marketing", kind: "In-store",
-        label: m.name, subFn: function () { return tr("In-store marketing") + (m.dim ? " · " + m.dim : ""); },
+        label: m.name, subFn: function () { return tr("In-store marketing") + (m.dim ? " · " + tr(m.dim) : ""); },
         openHash: "materials",
         file: { name: m.name, format: m.format || "", thumb: m.thumb, url: m.url, file: m.file || null, type: m.type || "image" },
-        hay: fold(m.name + " in-store marketing material retail display " + tr("In-store marketing") + " " + (m.format || "") + " g pen")
+        hay: fold(m.name + " in-store marketing material retail display " + tr("In-store marketing") + " " + (m.format || "") + " " + (m.sku || "") + " g pen")
       });
     });
     _fileIndex = out;
@@ -1064,10 +1137,14 @@
   // SKU/UPC codes — a buyer re-ordering pastes the code off an invoice.
   function codes(p) {
     var info = p.info || {}, out = [info.sku, info.upc, info.popSku, info.popUpc];
+    (info.parts || []).forEach(function (x) { out.push(x.sku); });
     ((window.PORTAL_COLORWAYS || {})[p.name] || []).forEach(function (w) { out.push(w.sku, w.upc, w.color, tr(w.color || "")); });
     return " " + out.filter(Boolean).join(" ");
   }
   function searchProducts(q) {
+    // Our own files say "Dash 2" and "Micro 2" for the II models. Without this the
+    // "2" matched any digit, and "dash 2" + Enter opened the discontinued Dash.
+    q = String(q).replace(/\b(dash|micro|elite)[\s_-]*2\b/gi, "$1 ii");
     var groups = queryAliasGroups(q), bk = state.view, rawQ = fold(q).trim();
     return PRODUCTS.map(function (p) {
       if (p.brand !== bk || isUnlisted(p)) return null;
@@ -1081,8 +1158,9 @@
       function prose(i) {
         return (i.description || "") + " " + (i.fullName || "") + " " + ((i.highlights || []).join(" "));
       }
-      var hay = fold(p.name + " " + (p.category || "") + " " + tr(p.category || "") + " " + (p.type || "") + " " + tr(p.type || "") + " " + (p.label || "") +
-        " " + BRANDS[p.brand].name + " " + prose(en) + " " + prose(loc) + codes(p));
+      var hay = fold(p.name + plusName(p.name) + " " + (p.category || "") + " " + tr(p.category || "") + " " + (p.type || "") + " " + tr(p.type || "") + " " + (p.label || "") +
+        " " + BRANDS[p.brand].name + " " + prose(en) + " " + prose(loc) + codes(p) +
+        (!p.isLogo && (helpPageUrl(p) || en.manual) ? " user manual guide instructions " + tr("Product Manual") : ""));
       if (!matchTerms(hay, groups)) return null;
       return { p: p, score: relScore(p.name, hay, groups, rawQ) };
     }).filter(Boolean).sort(function (a, b) {
@@ -1101,6 +1179,8 @@
       if (r.brand !== bk) return;
       if (!matchTerms(r.hay, groups)) return;
       r._score = relScore(r.label, r.hay, groups, rawQ);
+      // Editions of one catalog tie: the visitor's own region first, then US.
+      if (r.region) r._score += r.region === (state.region === "CA" ? "CAD" : state.region) ? 2 : r.region === "US" ? 1 : 0;
       if (r.product && r.product.isLogo) r._score += 8;   // the master brand marks lead a logo query
       hits.push(r);
     });
@@ -1647,7 +1727,8 @@
     openDetail(p, folder, file);
     focusView($("#detail"));
     var h = productHash(p, folder);
-    if (location.hash !== h) { ignoreHash = true; location.hash = h; }
+    if (location.hash !== h) location.hash = h;
+    markRouted();
   }
 
   // In-store marketing materials for the current brand — aggregated from each
@@ -1745,10 +1826,11 @@
     });
   }
 
+  var catPick = {};   // catalog title -> edition picked on its card; survives re-renders
   function catalogCard(f) {
-    var c = f.primary, alt = escapeHTML(f.title);
+    var c = f.variants.filter(function (v) { return v.slug === catPick[f.title]; })[0] || f.primary, alt = escapeHTML(f.title);
     var cover = c.thumb
-      ? '<img class="cat-img" src="' + c.thumb + '" alt="' + alt + ' cover" loading="lazy" decoding="async" onload="if(this.naturalWidth>this.naturalHeight)this.parentNode.classList.add(\'landscape\')"/>'
+      ? '<img class="cat-img" src="' + c.thumb + '" alt="' + alt + '" loading="lazy" decoding="async" onload="if(this.naturalWidth>this.naturalHeight)this.parentNode.classList.add(\'landscape\')"/>'
       : window.__icon("file");
     var multi = f.variants.length > 1;
     var regions = multi
@@ -1761,7 +1843,7 @@
           }).join("") + "</div>"
       : (c.region ? '<div class="cat-pills"><span class="cat-region">' + escapeHTML(c.region) + "</span></div>" : "");
     return '<div class="cat-card" data-cur="' + c.slug + '">' +
-      '<div class="cat-cover" role="button" tabindex="0" data-catopen aria-label="' + escapeHTML(tr("View")) + " " + alt + '">' +
+      '<div class="cat-cover" role="button" tabindex="0" data-catopen aria-label="' + escapeHTML(tr("View")) + " " + alt + (multi ? " — " + escapeHTML(c.region) : "") + '">' +
         cover + '<span class="cat-view">' + icon("eye") + " " + tr("View") + "</span></div>" +
       '<div class="cat-meta"><span class="cat-grp">' + escapeHTML(tr(f.group)) + "</span>" +
         '<span class="cat-title">' + escapeHTML(f.title) + "</span></div>" +
@@ -1799,6 +1881,7 @@
           var t = p.getAttribute("data-thumb");
           if (img && t) img.src = t;
           var c = cur();
+          if (c) catPick[c.title] = c.slug;
           if (c && cover) cover.setAttribute("aria-label", tr("View") + " " + c.title + " — " + c.region);
         });
       });
@@ -1833,18 +1916,31 @@
     if (!document.getElementById("catlb")) return;
     teardownCatalog();
     setTitle("");
-    if (/^#catalog\//.test(location.hash)) {
+    if (/^#catalog\//i.test(location.hash)) {
       if (catPushed) { catPushed = false; history.back(); }
       // Keep location.search — dropping it wiped the user's ?q=/?t= filters (and
       // ?lang=) just because they closed a catalog.
-      else history.replaceState(null, "", location.pathname + location.search);
+      else { history.replaceState(null, "", location.pathname + location.search); markRouted(); }
     }
-    // The card that opened it was re-rendered behind the viewer; return focus to its twin.
-    var slug = catLastSlug;
-    setTimeout(function () {
-      var card = slug && document.querySelector('.cat-card[data-cur="' + slug + '"] .cat-cover');
-      if (card && (!document.activeElement || document.activeElement === document.body)) card.focus({ preventScroll: true });
-    }, 60);
+    // The card that opened it is re-rendered behind the viewer, possibly only once
+    // history.back() lands; focusCatalogCard() runs again from route() for that.
+    catReturn = catLastSlug;
+    setTimeout(focusCatalogCard, 60);
+    setTimeout(function () { catReturn = null; }, 1000);
+  }
+  // Return focus to what opened the catalog: its card, or the search result.
+  var catReturn = null;
+  function focusCatalogCard() {
+    var slug = catReturn, a = document.activeElement;
+    if (!slug || document.getElementById("catlb") || (a && a !== document.body && a.id !== "site-h1")) return;
+    function shown(sel) { var el = document.querySelector(sel); return el && el.offsetParent !== null ? el : null; }
+    var el = shown('.cat-card[data-cur="' + slug + '"] .cat-cover');
+    if (!el) {
+      var pill = shown('.cat-pill[data-slug="' + slug + '"]');
+      if (pill) { pill.click(); el = $(".cat-cover", pill.closest(".cat-card")); }
+    }
+    el = el || shown('.sf-open[data-open="catalog/' + slug + '"]');
+    if (el) el.focus({ preventScroll: true });
   }
 
   // Open a catalog by routing through the hash, so the URL is the source of truth.
@@ -1859,7 +1955,11 @@
   }
   function openCatalog(slug) {
     var c = catalogBySlug(slug);
-    if (!c) { toast(tr("Catalog not found")); return; }
+    if (!c) {
+      toast(tr("Catalog not found"));
+      if (/^#catalog\//i.test(location.hash)) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+      return;
+    }
     if (!c.file) { catalogDownload(c); return; }   // not committed yet → Dropbox
     teardownCatalog();   // replace any open viewer, but keep the #catalog/ route
     catLastSlug = slug;
@@ -1886,7 +1986,8 @@
     document.body.appendChild(ov);
     modalOpen(ov, c.title, $("#catlb-x"));
 
-    var doc = null, page = 1, busy = false, zoomed = false;
+    // want: the page last asked for. Quick Next presses during a render add up.
+    var doc = null, page = 1, want = 1, busy = false, zoomed = false;
     $("#catlb-x").addEventListener("click", closeCatalog);
     // Zoom: landscape pages fit a phone at ~0.3× (body text ~3px). Zoomed renders
     // fit-to-height (or ≥2× fit) at a higher pixel density in a pannable stage.
@@ -1896,6 +1997,7 @@
       var zb = $("#catlb-zoom");
       $("span", zb).textContent = zoomed ? tr("Fit to screen") : tr("Zoom in");
       zb.setAttribute("aria-label", $("span", zb).textContent);
+      if (zoomed) stageEl.setAttribute("tabindex", "0"); else stageEl.removeAttribute("tabindex");
       render();
     });
     // Swipe to turn pages — off while zoomed (a drag pans) or pinch-zoomed.
@@ -1908,24 +2010,28 @@
       if (tx == null) return;
       var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
       tx = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? page + 1 : page - 1);
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? want + 1 : want - 1);
     }, { passive: true });
     ov.addEventListener("click", function (e) { if (e.target === ov) closeCatalog(); });
     $("#catlb-dl").addEventListener("click", function () { catalogDownload(c); });
     $("#catlb-share").addEventListener("click", function () { copyText(catalogShareUrl(c), tr("Catalog link copied")); });
-    $("#catlb-prev").addEventListener("click", function () { go(page - 1); });
-    $("#catlb-next").addEventListener("click", function () { go(page + 1); });
+    $("#catlb-prev").addEventListener("click", function () { go(want - 1); });
+    $("#catlb-next").addEventListener("click", function () { go(want + 1); });
     ov.__key = function (e) {
-      if (e.key === "Escape") closeCatalog();
-      else if (e.key === "ArrowLeft") go(page - 1);
-      else if (e.key === "ArrowRight") go(page + 1);
+      if (e.key === "Escape") { closeCatalog(); return; }
+      var dir = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
+      if (!dir) return;
+      // Zoomed wider than the screen: the arrows move across the page instead.
+      if (zoomed && stageEl.scrollWidth > stageEl.clientWidth + 1) { e.preventDefault(); stageEl.scrollLeft += dir * 80; return; }
+      go(want + dir);
     };
     document.addEventListener("keydown", ov.__key);
     var rt = null;
     ov.__resize = function () { clearTimeout(rt); rt = setTimeout(function () { if (doc && !busy) render(); }, 180); };
     window.addEventListener("resize", ov.__resize);
 
-    function go(n) { if (doc && !busy && n >= 1 && n <= doc.numPages) { page = n; render(); } }
+    function go(n) { if (doc && n >= 1 && n <= doc.numPages) { want = n; if (!busy) next(); } }
+    function next() { if (want !== page && ov.isConnected) { page = want; render(); } }
     function render() {
       if (!ov.isConnected) return;   // closed while a page was on its way
       busy = true;
@@ -1951,7 +2057,8 @@
         $("#catlb-page").textContent = page + " / " + doc.numPages;
         $("#catlb-prev").disabled = page <= 1;
         $("#catlb-next").disabled = page >= doc.numPages;
-      }).catch(function () { busy = false; if (ov.isConnected) toast(tr("Couldn’t render that page")); });
+        next();
+      }).catch(function () { busy = false; if (ov.isConnected) toast(tr("Couldn’t render that page")); next(); });
     }
 
     // If the viewer can't come up (blocked script, bad PDF, slow device), don't sit
@@ -2050,7 +2157,8 @@
   function navToAdditional(bk) {
     openAdditional(bk);
     var h = "#additional/" + bk;
-    if (location.hash !== h) { ignoreHash = true; location.hash = h; }
+    if (location.hash !== h) location.hash = h;
+    markRouted();
   }
 
   // ---- marketing materials order page --------------------------------------
@@ -2149,9 +2257,26 @@
         "</aside>" +
       "</div>";
 
+    // The order so far, kept while the visitor browses other products and across a
+    // reload. Contact details stay in memory only: these are shared store computers.
+    var fieldIds = ["mat-store-name", "mat-store-address", "mat-store-email"];
+    $$("[data-mat]", pg).forEach(function (inp) {
+      var q = own(matDraft.q, mats[+inp.getAttribute("data-mat")].name) && parseInt(matDraft.q[mats[+inp.getAttribute("data-mat")].name], 10);
+      if (q > 0) inp.value = q;
+    });
+    fieldIds.forEach(function (id) {
+      var el = $("#" + id);
+      if (matDraft.f[id]) el.value = matDraft.f[id];
+      el.addEventListener("input", function () { matDraft.f[id] = el.value; });
+    });
     function updateMatCount() {
       var n = 0;
-      $$("[data-mat]", pg).forEach(function (inp) { n += Math.max(0, parseInt(inp.value, 10) || 0); });
+      matDraft.q = {};
+      $$("[data-mat]", pg).forEach(function (inp) {
+        var q = Math.max(0, parseInt(inp.value, 10) || 0); n += q;
+        if (q) matDraft.q[mats[+inp.getAttribute("data-mat")].name] = q;
+      });
+      try { sessionStorage.setItem("portal_mat_q", JSON.stringify(matDraft.q)); } catch (e) {}
       var c = $("#mat-count"); if (c) c.textContent = n ? " · " + n : "";
     }
     $("#mat-back").addEventListener("click", function () { navHome(true); });
@@ -2171,6 +2296,7 @@
       t.addEventListener("click", function () { openLightbox(lbItems, +t.getAttribute("data-lbi")); });
     });
     $("#mat-order").addEventListener("click", function () { submitMaterialOrder(mats); });
+    updateMatCount();
     // Arrived from a product page's "Order" tile: that piece is set to 1 and in view.
     if (pendingMat) {
       var row = $$(".mat-row", pg).filter(function (r) { return r.getAttribute("data-matname") === pendingMat; })[0];
@@ -2179,12 +2305,16 @@
         var q = $("[data-mat]", row);
         if (q && !(parseInt(q.value, 10) > 0)) q.value = 1;
         updateMatCount();
+        row.setAttribute("tabindex", "-1");
+        row.focus({ preventScroll: true });
         row.classList.add("mat-row-hl");
         row.scrollIntoView({ block: "center", behavior: "instant" });
         setTimeout(function () { row.classList.remove("mat-row-hl"); }, 2400);
       }
     }
   }
+  var matDraft = { q: {}, f: {} };   // quantities by piece name, contact fields by id
+  try { matDraft.q = JSON.parse(sessionStorage.getItem("portal_mat_q")) || {}; } catch (e) {}
   var pendingMat = null;
   document.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest("[data-matpick]");
@@ -2199,10 +2329,26 @@
     return null;
   }
   function validEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s); }
-  // Empty required fields are marked invalid (red border + aria-invalid) until typed in.
-  function markInvalid(el) {
+  // Bad fields get a red border and a line saying why, until typed in. The line sits
+  // after the <label>, not in it, or it would become part of the field's name.
+  var invN = 0;
+  function markInvalid(el, msg) {
     el.setAttribute("aria-invalid", "true");
-    if (!el.__inv) { el.__inv = true; el.addEventListener("input", function () { el.removeAttribute("aria-invalid"); }); }
+    var host = el.closest("label") || el, note = el.__note;
+    if (!note || !note.isConnected) {
+      note = el.__note = document.createElement("small");
+      note.className = "field-err"; note.id = "field-err-" + (++invN);
+      host.parentNode.insertBefore(note, host.nextSibling);
+      el.setAttribute("aria-describedby", note.id);
+    }
+    note.textContent = tr(msg || "Required");
+    if (!el.__inv) {
+      el.__inv = true;
+      el.addEventListener("input", function () {
+        el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby");
+        if (el.__note) { el.__note.remove(); el.__note = null; }
+      });
+    }
   }
   function requireFields(ids, msg) {
     ids.forEach(function (id) { var el = $(id); if (el && !el.value.trim()) markInvalid(el); });
@@ -2212,7 +2358,7 @@
   }
   function requireEmail(id) {
     var el = $(id);
-    if (el && !validEmail(el.value.trim())) { markInvalid(el); toast(tr("Enter a valid email address"), true); el.focus(); return false; }
+    if (el && !validEmail(el.value.trim())) { markInvalid(el, "Enter a valid email address"); toast(tr("Enter a valid email address"), true); el.focus(); return false; }
     return true;
   }
 
@@ -2268,7 +2414,7 @@
     if (!url) return "";
     var title = tr("Become a {name} Product Specialist").replace("{name}", p.name);
     return '<a class="trn-entry" href="' + escapeHTML(url) + '" target="_blank" rel="noopener"' +
-        ' aria-label="' + escapeHTML(title + " — " + tr("Opens G Pen Training in a new tab")) + '">' +
+        ' aria-label="' + escapeHTML(title + " — " + tr("Start training") + " — " + tr("Opens G Pen Training in a new tab")) + '">' +
       '<span class="trn-entry-ic">' + icon("graduation") + "</span>" +
       '<span class="trn-entry-txt">' +
         '<span class="trn-entry-t">' + escapeHTML(title) + "</span>" +
@@ -2447,7 +2593,7 @@
     var dBrowse = $("#browse"); if (dBrowse) dBrowse.style.display = "none";
     var dHero = $("#hero"); if (dHero) dHero.style.display = "none";
     $("#additional").style.display = "none";
-    // navTo() skips route() (ignoreHash), so this is the only place these get
+    // navTo() skips route(), so this is the only place these get
     // hidden on the way here — otherwise an order or locator page opened just
     // before stays rendered under the product page.
     ["#materials-page", "#locator-page"].forEach(function (id) { var el = $(id); if (el) el.style.display = "none"; });
@@ -2474,6 +2620,8 @@
     });
     // Colorway switch (Hydout: Black / Khalifa Kush): "all", or one color's folders.
     var vWays = ((window.PORTAL_FOLDER_VARIANTS || {})[p.name] || []).length ? ((window.PORTAL_COLORWAYS || {})[p.name] || []) : [];
+    // A search result in the other color's folder: the color picked earlier would hide it.
+    if (initialFolder && vWays.length && (variantColor(initialFolder) || vWays[0].color) !== colorPick[p.name]) delete colorPick[p.name];
     var colorSel = vWays.some(function (w) { return w.color === colorPick[p.name]; }) ? colorPick[p.name] : "all";
     if (colorSel !== "all") folderNames = folderNames.filter(function (f) { return (variantColor(f) || vWays[0].color) === colorSel; });
     // Photo / video folders are cards; the Documents folder is "Sales assets".
@@ -2490,6 +2638,7 @@
     if (keepDetail && keepDetail.name === p.name) {
       if (cardFolders.indexOf(keepDetail.active) !== -1) active = keepDetail.active;
       selected = keepDetail.selected || {};
+      var keptOs = keepDetail.osRegion;
     }
     keepDetail = null;
     // Sales Assets: each Documents folder's one-sheets as one card, USD first.
@@ -2497,14 +2646,14 @@
     docFolders.forEach(function (f) {
       var g = groupOneSheets(p.folders[f]); if (!g) return;
       oneSheets[f] = g;
-      osRegion[f] = ONE_SHEET_REGIONS.filter(function (r) { return g.files[r]; })[0];
+      osRegion[f] = keptOs && g.files[keptOs[f]] ? keptOs[f] : ONE_SHEET_REGIONS.filter(function (r) { return g.files[r]; })[0];
     });
     // Arriving from a search hit on one edition (e.g. the CAD sheet): show that one.
     if (initialFile && oneSheets[initialFolder]) {
       var hitRegion = oneSheetRegion(initialFile.name);
       if (oneSheets[initialFolder].files[hitRegion] === initialFile) osRegion[initialFolder] = hitRegion;
     }
-    detailState = function () { return { name: p.name, active: active, selected: selected }; };
+    detailState = function () { return { name: p.name, active: active, selected: selected, osRegion: osRegion }; };
     // What a folder's Select all covers: for Sales Assets, the files on show plus
     // the one-sheet in the region picked (not the three hidden editions).
     function visibleFiles(f) {
@@ -2706,6 +2855,7 @@
           // Keep the address bar on the plain product link: a page always opens
           // with every folder collapsed, so a folder in the URL would mislead.
           try { history.replaceState(null, "", location.pathname + location.search + productHash(p)); } catch (e) {}
+          markRouted();
           renderCards();
           // renderCards() rebuilt the grid (closing a panel ABOVE this card shifts it
           // up by thousands of px on a phone). Put the tapped card back where it was,
@@ -2853,7 +3003,11 @@
       });
       $("#back-btn").addEventListener("click", function () { navHome(true); });
       var heroCover = $("#hero-cover");
-      if (heroCover) clickKey(heroCover, function () { openLightbox([{ src: p.cover, name: fullName, url: p.cover }], 0); });
+      if (heroCover) clickKey(heroCover, function () { 
+        // Our own cover image can be saved; one on Shopify's CDN can only be opened.
+        var ext = /^assets\//.test(p.cover) && (p.cover.match(/\.\w+(?=$|\?)/) || [])[0];
+        openLightbox([{ src: p.cover, name: fullName + (ext || ""), url: p.cover, file: ext ? p.cover : null }], 0);
+      });
       $("#dl-all").addEventListener("click", function () { downloadAll(p); });
       $("#copy-link").addEventListener("click", function () {
         var url = location.origin + location.pathname + langQS() + productHash(p);
@@ -2863,7 +3017,7 @@
       if (copyDesc) copyDesc.addEventListener("click", function () {
         // infoOf, not p.info — a store reading the portal in Spanish must copy the
         // SPANISH menu copy, which is the whole point of the button.
-        copyText((infoOf(p).fullDescription || []).join("\n\n"), tr("Description copied"));
+        copyText(proseFor(infoOf(p)).join("\n\n"), tr("Description copied"));
       });
       $("#sel-clear").addEventListener("click", function () { selected = {}; syncSelection(); });
       $("#sel-dl").addEventListener("click", function () {
@@ -3166,8 +3320,8 @@
         ? row("Retail POP Display SKU", info.popSku) +
           row("Retail POP Display UPC", info.popUpc)
         : "") +
-      row("Packaged Unit Dimensions", localNum(info.dimensions)) +
-      row("Packaged Unit Weight", localNum(info.unitWeight)) +
+      row(info.dimsDevice ? "Device Dimensions" : "Packaged Unit Dimensions", localNum(info.dimensions)) +
+      row(info.weightDevice ? "Device Weight" : "Packaged Unit Weight", localNum(info.unitWeight)) +
       row("Ships In Retail POP Display", info.pop === true ? tr("Yes") : info.pop === false ? tr("No") : "") +
       row("Units Per POP Display", localNum(perPop)) +
       row("Units Per Master Case", localNum(info.masterCarton)) +
@@ -3254,7 +3408,7 @@
     return '<div class="section-head"><h2>' + tr("Official Product Description") + '</h2>' +
         '<button class="btn ghost sm fd-copy" id="copy-desc">' + icon("copy") + " " + tr("Copy") + "</button></div>" +
       '<div class="fulldesc"><div class="fd-body">' +
-        info.fullDescription.map(function (t) { return "<p>" + t + "</p>"; }).join("") +
+        proseFor(info).map(function (t) { return "<p>" + t + "</p>"; }).join("") +
       "</div></div>";
   }
   // Product FAQs, rendered inline as a native <details> accordion (no JS, keyboard
@@ -3333,7 +3487,7 @@
       var share = v.mp4 || v.youtube || v.url || "";
 
       var thumb = '<div class="vthumb' + (playSrc ? " vplay" : "") + '"' +
-        (playSrc ? ' data-play="' + playSrc + '" data-title="' + escapeHTML(shown) + '"' + (dl ? ' data-dl="' + dl + '" data-dlname="' + dlname + '"' : "") + (share ? ' data-share="' + escapeHTML(share) + '"' : "") + ' role="button" tabindex="0" aria-label="' + escapeHTML(tr("Watch") + " " + shown) + '"' : "") + ">" +
+        (playSrc ? ' data-play="' + playSrc + '" data-title="' + escapeHTML(shown) + '"' + (dl ? ' data-dl="' + dl + '" data-dlname="' + dlname + '"' : "") + (share ? ' data-share="' + escapeHTML(share) + '"' : "") + ' role="button" tabindex="0" aria-label="' + escapeHTML(tr("Watch video") + " — " + shown) + '"' : "") + ">" +
         poster + '<span class="play-badge">' + icon("play") + "</span>" + (playSrc ? '<span class="vthumb-hint">' + tr("Watch video") + "</span>" : "") + "</div>";
 
       // Only offer a download when there's a real downloadable file; watch-only
@@ -3733,8 +3887,19 @@
     // link (works on the static site, no backend). Per-file/zip-of-selection
     // still needs the Dropbox API sync (see GitHub Action) to resolve paths.
     if (p.dropbox) {
-      toast(tr("Opening Dropbox download…"));
-      window.open(dropboxZipUrl(p.dropbox), "_blank", "noopener");
+      // Accessories and extra colorways live in their own Dropbox folders, outside
+      // the product's. With a color picked on the page, get that color's folder.
+      var onPage = $("#detail").style.display !== "none", pick = onPage ? colorPick[p.name] : null;
+      var link = pick && own(p.variantLinks, pick) ? p.variantLinks[pick] : null;
+      var left = {};
+      Object.keys(p.folders).forEach(function (f) {
+        if (!(p.folders[f] || []).length) return;
+        var c = variantColor(f);
+        if (c ? !link && (!pick || pick === "all" || pick === c) : !link && f === "Accessories") left[c ? tr(c) : typeLabel(f)] = 1;
+      });
+      left = Object.keys(left);
+      toast(left.length ? tr("This zip does not include: {names}. Open each folder to download it.").replace("{names}", left.join(", ")) : tr("Opening Dropbox download…"));
+      window.open(dropboxZipUrl(link || p.dropbox), "_blank", "noopener");
       return;
     }
     var files = [];
@@ -3868,14 +4033,14 @@
     if (navCatalogs) navCatalogs.addEventListener("click", function () {
       clearSearch();
       navHome();
-      var s = $("#catalogs-section"); if (s) s.scrollIntoView({ behavior: "smooth", block: "start" });
+      var s = $("#catalogs-section"); if (s) { focusView($("h2", s)); s.scrollIntoView({ block: "start" }); }
     });
     // nav "Logos & assets" link scrolls down to the de-emphasized resources strip.
     var navGuides = $("#nav-guides");
     if (navGuides) navGuides.addEventListener("click", function () {
       clearSearch();
       navHome();
-      var r = $("#resources"); if (r) r.scrollIntoView({ behavior: "smooth", block: "start" });
+      var r = $("#resources"); if (r) { focusView($("h2", r)); r.scrollIntoView({ block: "start" }); }
     });
     var homeLink = $("#home-link");
     if (homeLink) {
@@ -4043,7 +4208,7 @@
     if (toTop) {
       var onScroll = function () { toTop.classList.toggle("show", window.scrollY > 640); };
       window.addEventListener("scroll", onScroll, { passive: true });
-      toTop.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+      toTop.addEventListener("click", function () { window.scrollTo({ top: 0 }); });   // smooth via CSS, instant with reduced motion
       onScroll();
     }
 
@@ -4084,10 +4249,9 @@
     }
     // restore filters from the URL (shareable views), then route to product/home
     parseURL();
-    window.addEventListener("hashchange", function () {
-      if (ignoreHash) { ignoreHash = false; return; }
-      route(true);
-    });
+    function fromHistory() { if (location.hash !== routedHash) { route(true); syncURL(); } }
+    window.addEventListener("hashchange", fromHistory);
+    window.addEventListener("popstate", function () { setTimeout(fromHistory, 0); });
     // The router restores the home list's place itself; the browser's own
     // restore lands before the list is rendered and scrolls to the wrong spot.
     try { history.scrollRestoration = "manual"; } catch (e) {}

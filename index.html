@@ -44,7 +44,7 @@
        (layout shift up to 0.9). If a script fails, the page is revealed after 15s; only
        app.js lifts "deep" (which hides the home hero/search on a deep link). -->
   <script>document.documentElement.classList.add("booting");if(location.hash.length>1)document.documentElement.classList.add("deep");setTimeout(function(){document.documentElement.classList.remove("booting")},15000);</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261224a" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261224b" />
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n>Skip to content</a>
@@ -57,7 +57,7 @@
         <span class="sq"><img src="assets/img/gpen-g-white-96.png" alt="" width="96" height="95" decoding="async" /></span>
         <span class="lib">G Pen Brand Assets Portal</span>
       </div>
-      <nav class="nav-actions" aria-label="Primary">
+      <nav class="nav-actions" aria-label="Primary" data-i18n-aria>
         <!-- Language selector. The globe makes it read as *language* at a glance;
              a bare code would look like a filter. Menu is built by app.js. -->
         <div class="langsel" id="lang-select">
@@ -247,7 +247,7 @@
   </button>
 
   <script src="assets/data/synced.js?v=1798132995504"></script>
-  <script src="assets/data/assets.js?v=20261224a"></script>
-  <script src="assets/js/app.js?v=20261224a"></script>
+  <script src="assets/data/assets.js?v=20261224b"></script>
+  <script src="assets/js/app.js?v=20261224b"></script>
 </body>
 </html>

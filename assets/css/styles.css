@@ -318,6 +318,7 @@ button.mat-thumb { padding: 0; }
 .loc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .loc-store .mat-field em { font-style: normal; text-transform: none; letter-spacing: 0; color: var(--stone); font-weight: 600; }
 .mat-field em { font-style: normal; color: var(--stone); }
+.field-err { display: block; margin-top: -6px; font-size: 12.5px; font-weight: 600; color: #B42318; }
 .loc-add { margin-top: 16px; width: 100%; justify-content: center; border-style: dashed; }
 @media (max-width: 520px) { .loc-row { grid-template-columns: 1fr; } }
 /* brand wordmark label (used in the social hub + guide heads) */

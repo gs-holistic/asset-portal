@@ -69,7 +69,7 @@ window.PORTAL_BRANDS = {
       { network: "Facebook", handle: "Grenco Science", url: "https://www.facebook.com/GrencoScience1" },
       { network: "YouTube", handle: "Grenco Science", url: "https://www.youtube.com/user/GrencoScience" },
     ],
-    faqUrl: "https://www.gpen.com/pages/faq",
+    faqUrl: "https://gpen.com/pages/faq",
     warrantyUrl: "https://gpen.com/pages/warranty",
   },
 };
@@ -438,16 +438,18 @@ var PRODUCT_INFO = {
     warranty: "6-month limited warranty, extended to 1 year if registered",
     manual: "https://cdn.shopify.com/s/files/1/0185/1576/files/20260309_GPen_Dash2_Manual.pdf?v=1773074467",
     faqUrl: "https://gpen.com/pages/dash-ii-faq",
-    productUrl: "https://www.gpen.com/products/g-pen-dash-ii-vaporizer",
+    productUrl: "https://gpen.com/products/g-pen-dash-ii-vaporizer",
   },
   "Dash II Retro Collection": {
     // Same device as the Dash II in Retro Collection colorways: its specs, warranty,
-    // manual and FAQ carry over. No gpen.com product page yet (add productUrl once live).
+    // manual and FAQ carry over. Each color has its own gpen.com page (see PORTAL_COLORWAYS);
+    // the hero button opens Purple, as on the other Retro pages.
     description: "The Dash II Retro Collection wraps the same pocket-sized dry herb vaporizer in a see-through, 90s-inspired shell in Neon Green or Purple, with a 30-second heat-up, precise temperature control, and an upgraded 0.4g ceramic chamber.",
     highlights: ["Translucent retro finish in Neon Green or Purple", "30-second heat-up", "Precise temperature control", "OLED display", "Upgraded 0.4g ceramic chamber (easier loading)", "Pick Tool", "1,100mAh battery", "USB-C pass-through charging"],
     warranty: "6-month limited warranty, extended to 1 year if registered",
     manual: "https://cdn.shopify.com/s/files/1/0185/1576/files/20260309_GPen_Dash2_Manual.pdf?v=1773074467",
     faqUrl: "https://gpen.com/pages/dash-ii-faq",
+    productUrl: "https://gpen.com/products/g-pen-dash-ii-vaporizer-purple-translucent",
   },
   "Connect": {
     description: "A torchless concentrate vaporizer that turns any glass-on-glass water pipe into the ultimate dab rig — no torch or exposed nail required.",
@@ -464,40 +466,41 @@ var PRODUCT_INFO = {
     description: "An all-in-one portable e-rig delivering water-filtered concentrate vaporization on the go, with a spill-resistant borosilicate glass hydrotube and full quartz tank.",
     highlights: ["Built-in borosilicate glass water filtration", "Full quartz tank", "Powerful 1,300mAh battery", "Self-contained, all-in-one e-rig"],
     warranty: "1-year limited warranty",
-    productUrl: "https://www.gpen.com/products/g-pen-roam",
+    productUrl: "https://gpen.com/products/g-pen-roam",
   },
   "Hyer": {
     description: "A dual-use portable e-nail for concentrates or dried herb that pairs with any glass-on-glass water piece, built around a full quartz heating element.",
     highlights: ["Dual-use: concentrates or dry herb", "Full quartz heating element", "Pairs with any glass-on-glass piece", "Portable e-nail design"],
     warranty: "2-year limited warranty",
+    productUrl: "https://gpen.com/products/g-pen-hyer-vaporizer",
   },
   "510 Original": {
     description: "The smallest and most affordable G Pen battery ever, the 510 Original reimagines Grenco's very first 2012 battery with modern breath-activated, ultra-portable performance for 510 cartridges.",
     highlights: ["Smallest G Pen battery ever", "Breath activation — just inhale and go", "Three preset voltages (3.2 / 3.6 / 3.8V)", "1.8V 10-second pre-heat mode", "400mAh battery", "USB-C pass-through charging", "Digital display", "24 × 21.1 × 56.7 mm"],
     warranty: "Limited warranty — see policy",
     manual: "https://cdn.shopify.com/s/files/1/0185/1576/files/20251218_GPen_510_Original_Manual-2.pdf?v=1767623021",
-    productUrl: "https://www.gpen.com/products/g-pen-510-original",
+    productUrl: "https://gpen.com/products/g-pen-510-original",
   },
   "510 Original Retro Collection": {
     description: "The Retro Collection edition of the 510 Original pairs a smooth, vintage translucent finish with the same breath-activated, ultra-portable 510 performance inspired by G Pen's original 2012 battery.",
     highlights: ["Translucent retro finish", "Breath activation", "Three preset voltages (3.2 / 3.6 / 3.8V)", "1.8V 10-second pre-heat mode", "400mAh battery", "USB-C pass-through charging", "Digital display", "24 × 21.1 × 56.7 mm"],
     warranty: "Limited warranty — see policy",
     manual: "https://cdn.shopify.com/s/files/1/0185/1576/files/20251218_GPen_510_Original_Manual-2.pdf?v=1767623021",
-    productUrl: "https://www.gpen.com/products/g-pen-510-original-purple-translucent",
+    productUrl: "https://gpen.com/products/g-pen-510-original-purple-translucent",
   },
   "Hydout": {
     description: "The G Pen Hydout is a compact, discreet 510 cartridge battery with a hidden magnetic mouthpiece cover, adjustable voltage, and LED display for smooth, customizable low-key sessions. Now in two colorways: classic Black and the Khalifa Kush x G Pen Hydout, a translucent black and yellow collab with Wiz Khalifa.",
     highlights: ["Hidden magnetic mouthpiece cover", "5 heat settings (2.4V – 3.8V)", "1.8V preheat mode", "400mAh rechargeable battery", "Bright LED display", "USB-C pass-through charging", "Fits 510 carts up to 2g", "Breath activation"],
     warranty: "Limited warranty — see policy",
     manual: "https://cdn.shopify.com/s/files/1/0185/1576/files/20250528_GPen_Hydout_Manual.pdf?v=1749240232",
-    productUrl: "https://www.gpen.com/products/g-pen-hydout",
+    productUrl: "https://gpen.com/products/g-pen-hydout",
   },
   "Hydout Retro Collection": {
     description: "The Retro edition of the G Pen Hydout brings a see-through, 90s-inspired translucent finish to the discreet 510 cartridge battery, with breath activation, variable voltage and USB-C pass-through charging.",
     highlights: ["See-through 90s-inspired finish", "Breath activation", "Adjustable variable voltage", "1.8V preheat mode", "400mAh rechargeable battery", "USB-C pass-through charging", "Fits most 510 cartridges", "Hidden magnetic mouthpiece cover"],
     warranty: "Limited warranty — see policy",
     manual: "https://cdn.shopify.com/s/files/1/0185/1576/files/GPEN_Retro_Hydout_Manual.pdf?v=1765208154",
-    productUrl: "https://www.gpen.com/products/g-pen-hydout-purple-translucent",
+    productUrl: "https://gpen.com/products/g-pen-hydout-purple-translucent",
   },
   "Micro II": {
     productUrl: "https://gpen.com/products/g-pen-micro-ii-vaporizer",
@@ -509,7 +512,8 @@ var PRODUCT_INFO = {
       "A compact concentrate vaporizer featuring three heat settings, adjustable airflow, a digital display, ceramic heating, and up to 120 sessions per charge.",
     // Long copy is the approved Shopify description — retailers copy it verbatim
     // into their own listings, so keep it in sync with gpen.com rather than
-    // paraphrasing it here.
+    // paraphrasing it here. A price in the copy is the US MSRP; app.js (proseFor)
+    // shows it in the visitor's pricing region.
     fullDescription: [
       "The G Pen Micro II reimagines the iconic Micro concentrate vaporizer with more power, precision, and control in a compact, pocket-friendly design.",
       "Powered by a 1,250mAh rechargeable battery, the Micro II delivers up to 120 sessions per charge with USB-C fast charging in under 60 minutes. Three optimized temperature settings \u2014 LOW at approximately 295\u00B0F, MEDIUM at 340\u00B0F, and HIGH at 395\u00B0F \u2014 let you dial in your session for smooth flavor, balanced performance, or heavier vapor production.",
@@ -724,17 +728,17 @@ var PRODUCT_INFO = {
   },
   "Melt Hot Knife": {
     description: "The G Pen Melt is the smallest hot knife on the market — a compact, ceramic-tipped dab tool for fast, clean, zero-mess concentrate scooping and drops.",
-    highlights: ["Smallest hot knife on the market", "Rapid-heat ceramic tip", "USB-C pass-through charging", "Sleek aluminum body", "Ultra-compact: 3.94 × 0.5 × 0.25 in", "Zero-mess scooping and drops", "Pocket & travel-kit friendly", "Works with rigs, Micro+, Hyer"],
+    highlights: ["Smallest hot knife on the market", "Rapid-heat ceramic tip", "160mAh battery", "USB-C pass-through charging", "Sleek aluminum body", "Ultra-compact: 3.94 × 0.5 × 0.25 in", "Zero-mess scooping and drops", "Pocket & travel-kit friendly", "Works with rigs and the G Pen Micro II"],
     warranty: "Limited warranty — see policy",
     manual: "https://cdn.shopify.com/s/files/1/0185/1576/files/20251203_GPen_MELT_Manual.pdf?v=1764795290",
-    productUrl: "https://www.gpen.com/products/g-pen-melt",
+    productUrl: "https://gpen.com/products/g-pen-melt",
   },
   "Dash+": {
     description: "The G Pen Dash+ is a next-generation portable dry herb vaporizer using hybrid convection-conduction heating in a titanium chamber to reach vaporization temperatures in about 20 seconds.",
     highlights: ["Hybrid convection + conduction heating", "Titanium heating chamber", "Heats up in ~20 seconds", "1,800mAh rechargeable Li-ion battery", "USB-C charging", "Full-color LED display", "Haptic feedback, 3-button interface", "Zinc-alloy casing"],
     warranty: "Limited warranty — see policy",
     manual: "https://cdn.shopify.com/s/files/1/0185/1576/files/gpen-dash-plus_quick-start-guide_web_mobile.jpg?v=1692910503",
-    productUrl: "https://www.gpen.com/products/g-pen-dash-plus-vaporizer",
+    productUrl: "https://gpen.com/products/g-pen-dash-plus-vaporizer",
   },
   "Dash": {
     description: "The original G Pen Dash — a compact, lightweight dry herb vaporizer designed for simple, on-the-go sessions.",
@@ -742,8 +746,8 @@ var PRODUCT_INFO = {
     warranty: "2-year limited warranty",
   },
   "Elite II": {
-    description: "A premium full-convection dry herb vaporizer delivering pure flavor and dense vapor with precision temperature control.",
-    highlights: ["Full-convection heating", "Precision temperature control", "Large capacity ceramic chamber"],
+    description: "A premium dry herb vaporizer with hybrid convection and conduction heating, delivering pure flavor and dense vapor with precision temperature control.",
+    highlights: ["Hybrid convection + conduction heating", "Precision temperature control", "Large capacity ceramic chamber"],
     warranty: "2-year limited warranty",
   },
 };
@@ -885,11 +889,11 @@ var PRODUCT_DESCRIPTION = {
   ],
   "Hydout": [
     "Looking for the best 510 cartridge battery for low-key sessions on the go? Meet the G Pen Hydout 510 Cartridge Battery — a compact, concealed vape battery for 510 cartridges that delivers serious performance without blowing your cover.",
-    "This pocket-sized powerhouse features a hidden magnetic mouthpiece cover to keep your cart discreet and protected from light (yes, it helps preserve oil quality), a 400mAh battery, adjustable voltage, and a bright LED display for full control over every hit. Compatible with most 510 thread cartridges up to 2g, the Hydout is perfect for smooth, customizable sessions—wherever you are.",
+    "This pocket-sized powerhouse features a hidden magnetic mouthpiece cover to keep your cart discreet and protected from light (yes, it helps preserve oil quality), a 400mAh battery, adjustable voltage, and a bright LED display for full control over every hit. Breath activation makes every pull completely button-free, and USB-C pass-through charging keeps the device ready for use even while it’s plugged in. Compatible with most 510 thread cartridges up to 2g, the Hydout is perfect for smooth, customizable sessions—wherever you are.",
   ],
   "Hydout Retro Collection": [
     "The G Pen Hydout Retro blends a sleek, see-through 90s-inspired translucent finish with the refined engineering behind G Pen’s most discreet 510 battery. Its magnetic shell wraps around your cartridge to protect it from daily wear while keeping your setup visually minimal and clean.",
-    "Designed for versatility, the Hydout includes variable voltage settings for customized heat control and a 1.8V pre-heat function to warm thicker concentrates before use. This Retro edition also adds breath activation, making every pull completely button-free, and USB-C pass-through charging, which keeps the device ready for use even while it’s plugged in.",
+    "Designed for versatility, the Hydout includes variable voltage settings for customized heat control and a 1.8V pre-heat function to warm thicker concentrates before use. The Hydout Retro features breath activation, making every pull completely button-free, and USB-C pass-through charging, which keeps the device ready for use even while it’s plugged in.",
     "With fast USB-C charging, a snug no-rattle cartridge chamber, and compatibility with most 510 carts, the Hydout Retro delivers modern performance beneath its nostalgic translucent shell.",
     "*510 Cartridge Not Included",
     "**USB-C Charger Not Included",
@@ -898,7 +902,7 @@ var PRODUCT_DESCRIPTION = {
     "Meet the all-new G Pen Melt Hot Knife — the smallest hot knife on the market and the fastest, cleanest way to prep your concentrates. At just 3.94 inches tall, 0.5 inches wide, and 0.25 inches deep, Melt is ultra-compact, ultra-portable, and built to disappear into any pocket or travel kit.",
     "Designed for zero-mess scooping and smooth, controlled drops, Melt makes sticky situations buttery easy. The rapid-heat ceramic tip warms up instantly for perfect transfers every time. No sticky tools. No reclaim disasters. No fumbling.",
     "And now with USB-C pass-through charging, you can keep using Melt even while it’s plugged in — because the only thing worse than a dead dab tool is waiting for it to charge.",
-    "With its sleek aluminum body, universal USB-C port, and signature G Pen silhouette, Melt is your new everyday essential — whether you’re loading a rig, refilling a G Pen Micro+, or prepping your G Pen Hyer.",
+    "With its sleek aluminum body, universal USB-C port, and signature G Pen silhouette, Melt is your new everyday essential — whether you’re loading a rig or filling your G Pen Micro II.",
     "Small size. Big power. Zero mess. Always ready.",
   ],
   "Dash+": [
@@ -923,21 +927,23 @@ var PRODUCT_DESCRIPTION = {
                       tiles show until these are set */
 var PRODUCT_SKU = {
   // Values supplied by ops (SKU worksheet). dimensions/unitWeight = single unit;
+  // dimsDevice/weightDevice = that figure is the bare device, not the retail box
+  // (boxed figures still needed from ops), so the SKU table labels it that way.
   // innerPack/masterCarton/caseWeight/caseDimensions = retail packaging. Retro
   // rows use the collection-level POP SKU/UPC (per-colour SKUs live in the sheet).
-  "Dash II":              { sku: "GPD-001-APZZ", pop: true,  fullName: "DASH II VAPORIZER", upc: "852570004441", popSku: "GPD-001-APZZ-Inner Pack", popUpc: "10852570004448", dimensions: "97 × 35 × 21 mm", unitWeight: "59.5 g", innerPack: "10", masterCarton: "200", caseWeight: "16.07 kg", caseDimensions: "580 × 280 × 245 mm", htsCode: "8543.70.9940", boxImg: "assets/materials/dash-ii-retail-packaging.png", popImg: "assets/materials/dash-ii-pop-display.png" },
+  "Dash II":              { sku: "GPD-001-APZZ", pop: true,  fullName: "DASH II VAPORIZER", upc: "852570004441", popSku: "GPD-001-APZZ-Inner Pack", popUpc: "10852570004448", dimensions: "97 × 35 × 21 mm", unitWeight: "59.5 g", dimsDevice: true, weightDevice: true, innerPack: "10", masterCarton: "200", caseWeight: "16.07 kg", caseDimensions: "580 × 280 × 245 mm", htsCode: "8543.70.9940", boxImg: "assets/materials/dash-ii-retail-packaging.png", popImg: "assets/materials/dash-ii-pop-display.png" },
   // Dash II Retro Collection: per-color SKU/UPC/POP SKU (from "Retro Dash II - Master
   // SKU data.xlsx", 2026-10-26) are in PORTAL_COLORWAYS; each color ships in its own
   // 10-pack POP. Unit specs match the Dash II. POP UPC and case data weren't in the sheet.
-  "Dash II Retro Collection": { pop: true, fullName: "DASH II VAPORIZER — RETRO COLLECTION", dimensions: "97 × 35 × 21 mm", unitWeight: "59.5 g", innerPack: "10", htsCode: "8543.70.9940" },
-  "Dash+":                { sku: "GPD-001-AMZZ", pop: false, fullName: "DASH+ VAPORIZER", upc: "811736027489", dimensions: "135 × 100 × 35 mm", unitWeight: "276 g", innerPack: "N/A", masterCarton: "48", caseWeight: "14.3 kg", caseDimensions: "330 × 320 × 320 mm", htsCode: "8543.70.9940" },
-  "Melt Hot Knife":       { sku: "GHK-001-AOZZ", pop: true,  fullName: "MELT", upc: "811736029711", popSku: "GHK-001-AOZZ-Inner Pack", popUpc: "10811736029718", dimensions: "122.5 × 42 × 12 mm", unitWeight: "17 g", innerPack: "20", masterCarton: "720", caseWeight: "14.74 kg", caseDimensions: "513 × 482 × 262 mm", htsCode: "8543.70.9940" },
-  "Hydout":               { sku: "GHO-001-AOZZ", pop: true,  fullName: "HYDOUT", upc: "811736029254", popSku: "GHO-001-AOZZ-Inner Pack", popUpc: "10811736029251", dimensions: "55 × 20 × 105 mm", unitWeight: "50 g", innerPack: "10", masterCarton: "300", caseWeight: "16 kg", caseDimensions: "580 × 380 × 250 mm", htsCode: "8543.70.9940",
+  "Dash II Retro Collection": { pop: true, fullName: "DASH II VAPORIZER — RETRO COLLECTION", dimensions: "97 × 35 × 21 mm", unitWeight: "59.5 g", dimsDevice: true, weightDevice: true, innerPack: "10", htsCode: "8543.70.9940" },
+  "Dash+":                { sku: "GPD-001-AMZZ", pop: false, fullName: "DASH+ VAPORIZER", upc: "811736027489", dimensions: "135 × 100 × 35 mm", unitWeight: "276 g", weightDevice: true, innerPack: "N/A", masterCarton: "48", caseWeight: "14.3 kg", caseDimensions: "330 × 320 × 320 mm", htsCode: "8543.70.9940" },
+  "Melt Hot Knife":       { sku: "GHK-001-AOZZ", pop: true,  fullName: "MELT", upc: "811736029711", popSku: "GHK-001-AOZZ-Inner Pack", popUpc: "10811736029718", dimensions: "122.5 × 42 × 12 mm", unitWeight: "17 g", weightDevice: true, innerPack: "20", masterCarton: "720", caseWeight: "14.74 kg", caseDimensions: "513 × 482 × 262 mm", htsCode: "8543.70.9940" },
+  "Hydout":               { sku: "GHO-001-AOZZ", pop: true,  fullName: "HYDOUT", upc: "811736029254", popSku: "GHO-001-AOZZ-Inner Pack", popUpc: "10811736029251", dimensions: "55 × 20 × 105 mm", unitWeight: "50 g", weightDevice: true, innerPack: "10", masterCarton: "300", caseWeight: "16 kg", caseDimensions: "580 × 380 × 250 mm", htsCode: "8543.70.9940",
     // Khalifa Kush box + POP renders, named by file in its synced folders.
     variantPkg: { "Khalifa Kush": { boxFile: "_STZ6328", popFile: "Khalifa Kush 510 Battery Display" } } },
-  "510 Original":         { sku: "GSB-001-AOZZ", pop: true,  fullName: "510 ORIGINAL", upc: "811736029742", popSku: "GSB-001-AOZZ-Inner Pack", popUpc: "10811736029749", dimensions: "24 × 21.1 × 56.7 mm", unitWeight: "30 g", innerPack: "20", masterCarton: "400", caseWeight: "13.4 kg", caseDimensions: "510 × 330 × 310 mm", htsCode: "8543.70.9940" },
-  "Hydout Retro Collection":       { sku: "GHO-006-AOZZ", pop: true,  fullName: "HYDOUT — RETRO COLLECTION", upc: "00811736029889", popSku: "GHO-006-AOZZ", popUpc: "00811736029889", dimensions: "55 × 20 × 105 mm", unitWeight: "50 g", innerPack: "10", masterCarton: "300", caseWeight: "16 kg", caseDimensions: "580 × 380 × 250 mm", htsCode: "8543.70.9940" },
-  "510 Original Retro Collection": { sku: "GSB-006-APZZ", pop: true,  fullName: "510 ORIGINAL — RETRO COLLECTION", upc: "00811736021791", popSku: "GSB-006-APZZ", popUpc: "00811736021791", dimensions: "24 × 21.1 × 56.7 mm", unitWeight: "30 g", innerPack: "20", masterCarton: "400", caseWeight: "13.4 kg", caseDimensions: "510 × 330 × 310 mm", htsCode: "8543.70.9940" },
+  "510 Original":         { sku: "GSB-001-AOZZ", pop: true,  fullName: "510 ORIGINAL", upc: "811736029742", popSku: "GSB-001-AOZZ-Inner Pack", popUpc: "10811736029749", dimensions: "24 × 21.1 × 56.7 mm", unitWeight: "30 g", dimsDevice: true, weightDevice: true, innerPack: "20", masterCarton: "400", caseWeight: "13.4 kg", caseDimensions: "510 × 330 × 310 mm", htsCode: "8543.70.9940" },
+  "Hydout Retro Collection":       { sku: "GHO-006-AOZZ", pop: true,  fullName: "HYDOUT — RETRO COLLECTION", upc: "00811736029889", popSku: "GHO-006-AOZZ", popUpc: "00811736029889", dimensions: "55 × 20 × 105 mm", unitWeight: "50 g", weightDevice: true, innerPack: "10", masterCarton: "300", caseWeight: "16 kg", caseDimensions: "580 × 380 × 250 mm", htsCode: "8543.70.9940" },
+  "510 Original Retro Collection": { sku: "GSB-006-APZZ", pop: true,  fullName: "510 ORIGINAL — RETRO COLLECTION", upc: "00811736021791", popSku: "GSB-006-APZZ", popUpc: "00811736021791", dimensions: "24 × 21.1 × 56.7 mm", unitWeight: "30 g", dimsDevice: true, weightDevice: true, innerPack: "20", masterCarton: "400", caseWeight: "13.4 kg", caseDimensions: "510 × 330 × 310 mm", htsCode: "8543.70.9940" },
   "Connect":              { sku: "GPC-100-AJZZ", pop: false, fullName: "CONNECT", upc: "811736023986", dimensions: "158 × 117 × 48 mm", unitWeight: "362 g", innerPack: "N/A", masterCarton: "50", caseWeight: "19.1 kg", caseDimensions: "625 × 330 × 265 mm", htsCode: "8543.70.9940" },
   "Dash":                 { sku: "GPD-003-ANZZ", pop: false, fullName: "DASH", upc: "811736029025", dimensions: "122 × 78 × 28 mm", unitWeight: "131 g", innerPack: "N/A", masterCarton: "80", caseWeight: "12 kg", caseDimensions: "570 × 320 × 246 mm", htsCode: "8543.70.9940" },
   "Elite II":             { sku: "GPE-001-AKZZ", pop: false, fullName: "ELITE II", upc: "811736026154", dimensions: "190 × 90 × 60 mm", unitWeight: "396 g", innerPack: "N/A", masterCarton: "30", caseWeight: "13.04 kg", caseDimensions: "400 × 310 × 325 mm", htsCode: "8543.70.9940" },
@@ -958,6 +964,7 @@ var PRODUCT_BOX = {
       "Silicone Mouthpiece",
       "*Micro II Sidecar Sold Separately",
       "*Micro II 14mm Rig Adapter Sold Separately",
+      "*USB-C Charging Cable Not Included",
     ],
   },
   "Dash II": {
@@ -1015,6 +1022,7 @@ window.PORTAL_PRODUCTS.forEach(function (p) {
       p.folders = s.folders;
       if (s.dropbox) p.dropbox = s.dropbox;
       if (s.folderLinks) p.folderLinks = s.folderLinks;
+      if (s.variantLinks) p.variantLinks = s.variantLinks;
       p.synced = true;
       p.syncedAt = s.syncedAt;
       if (s.updated && (!p.added || s.updated > p.added)) p.updated = s.updated;
@@ -1072,15 +1080,17 @@ window.PORTAL_COLORWAYS = {
   // ships in its own 10-pack POP display. The first entry is the base color.
   "Hydout": [
     { color: "Black",        hex: "#1d1d1f", sku: "GHO-001-AOZZ", upc: "811736029254", popSku: "GHO-001-AOZZ-Inner Pack", popUpc: "10811736029251", name: "G Pen Hydout — Black",
-      productUrl: "https://www.gpen.com/products/g-pen-hydout" },
+      productUrl: "https://gpen.com/products/g-pen-hydout" },
     { color: "Khalifa Kush", hex: "#F2CF1D", sku: "GHO-001-APKK", upc: "811736029735", popSku: "GHO-001-APKK-Inner Pack", popUpc: "20811736029739", name: "Khalifa Kush x G Pen Hydout — Black & Yellow",
       // Own product page (live on gpen.com 2026-11-23). "View on site" follows the color switch.
       productUrl: "https://gpen.com/products/khalifa-kush-x-g-pen-hydout-black-yellow-translucent" },
   ],
   // Dash II: each color has its own 10-pack POP display (popSku per card).
   "Dash II Retro Collection": [
-    { color: "Neon Green", hex: "#7CDA24", sku: "GPD-001-APGR", upc: "811736020763", popSku: "GPD-001-APGR-Inner Pack", name: "Dash II Retro Collection — Neon Green" },
-    { color: "Purple",     hex: "#8B4AD6", sku: "GPD-001-APPU", upc: "811736020565", popSku: "GPD-001-APPU-Inner Pack", name: "Dash II Retro Collection — Purple" },
+    { color: "Neon Green", hex: "#7CDA24", sku: "GPD-001-APGR", upc: "811736020763", popSku: "GPD-001-APGR-Inner Pack", name: "Dash II Retro Collection — Neon Green",
+      productUrl: "https://gpen.com/products/g-pen-dash-ii-vaporizer-neon-green-translucent" },
+    { color: "Purple",     hex: "#8B4AD6", sku: "GPD-001-APPU", upc: "811736020565", popSku: "GPD-001-APPU-Inner Pack", name: "Dash II Retro Collection — Purple",
+      productUrl: "https://gpen.com/products/g-pen-dash-ii-vaporizer-purple-translucent" },
   ],
   "Hydout Retro Collection": [
     { color: "Red",    hex: "#E23B34", sku: "GHO-002-AOZZ", upc: "811736029605", name: "Retro Collection Hydout — Red" },

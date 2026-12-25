@@ -279,6 +279,18 @@ window.PORTAL_I18N.sv = {
     "Sidecar Showerhead": "Sidecar-showerhead",
     "Packaged Unit Weight": "Vikt för förpackad enhet",
     "Packaged Unit Dimensions": "Mått för förpackad enhet",
+    "Device Dimensions": "Enhetens mått",
+    "Device Weight": "Enhetens vikt",
+    "Renders": "Renderingar",
+    "Web Renders": "Webbrenderingar",
+    "Video": "Video",
+    "Photo": "Bild",
+    "Logo": "Logotyp",
+    "Branding": "Branding",
+    "Sales Sheet": "Säljblad",
+    "Primary": "Huvudmeny",
+    "Required": "Obligatoriskt",
+    "This zip does not include: {names}. Open each folder to download it.": "Den här zip-filen innehåller inte: {names}. Öppna varje mapp för att ladda ner den.",
     "Downloaded {n} file": "{n} fil nedladdad",
     "Downloaded {n} files": "{n} filer nedladdade",
     "Select a video to watch it, then download it or open it on YouTube where available.": "Välj en video för att titta på den, och ladda ner den eller öppna den på YouTube där det finns.",
@@ -401,7 +413,7 @@ window.PORTAL_I18N.sv = {
       "highlights": [
         "Tre värmelägen — LOW ~295°F, MEDIUM ~340°F, HIGH ~395°F",
         "Uppvärmning på 5 sekunder",
-        "Session Mode (20 s) + manuell uppvärmning (upp till 25 s)",
+        "Sessionsläge (20 s) + manuell uppvärmning (upp till 25 s)",
         "Justerbart luftflöde — från öppet till begränsat",
         "0,8 Ω keramisk atomizer",
         "Digital display — temperatur, uppvärmningsstatus, batteri",
@@ -417,7 +429,7 @@ window.PORTAL_I18N.sv = {
       "fullDescription": [
         "G Pen Micro II tar den ikoniska Micro-vaporizern för koncentrat till nästa nivå, med mer kraft, precision och kontroll i en kompakt design som får plats i fickan.",
         "Micro II drivs av ett uppladdningsbart batteri på 1 250 mAh och ger upp till 120 sessioner per laddning, med USB-C-snabbladdning på under 60 minuter. Tre optimerade temperaturlägen — LOW på cirka 295°F, MEDIUM på 340°F och HIGH på 395°F — låter dig ställa in sessionen för mjuk smak, balanserad prestanda eller kraftigare ångproduktion.",
-        "En premium keramisk atomizer på 0,8 Ω ger jämn prestanda med koncentrat, medan det justerbara luftflödet ger dig ännu mer kontroll över varje bloss. Välj mellan en 20 sekunder lång cykel i Session Mode för bekväm automatisk uppvärmning eller manuell uppvärmning i upp till 25 sekunder för direkt kontroll.",
+        "En premium keramisk atomizer på 0,8 Ω ger jämn prestanda med koncentrat, medan det justerbara luftflödet ger dig ännu mer kontroll över varje bloss. Välj mellan en 20 sekunder lång cykel i sessionsläget för bekväm automatisk uppvärmning eller manuell uppvärmning i upp till 25 sekunder för direkt kontroll.",
         "Den inbyggda digitala displayen visar batteri, temperatur och uppvärmningsstatus med en snabb blick, och haptisk återkoppling talar om när Micro II har nått rätt temperatur. En tålig kropp i anodiserad aluminium, enkel hantering med en knapp, genomströmningsladdning och automatisk avstängning efter 10 minuter gör vardagsanvändningen enkel.",
         "Använd det medföljande munstycket i silikon för en kompakt lösning, eller bygg ut upplevelsen med G Pen Micro II Sidecar och 14 mm Rig Adapter, som säljs separat, för vattenfiltrerade sessioner hemma eller på språng.",
         "Mer än ett decennium efter att den ursprungliga microG var med och definierade bärbar förångning av koncentrat tar Micro II Micro-upplevelsen in i en ny generation — allt för $49.95."
@@ -428,7 +440,8 @@ window.PORTAL_I18N.sv = {
           "G Pen Micro II keramisk tank",
           "Munstycke i silikon",
           "*Micro II Sidecar säljs separat",
-          "*Micro II 14 mm Rig Adapter säljs separat"
+          "*Micro II 14 mm Rig Adapter säljs separat",
+          "*USB-C-laddkabel ingår inte"
         ]
       },
       "specs": [
@@ -469,7 +482,7 @@ window.PORTAL_I18N.sv = {
           "5 sekunder"
         ],
         [
-          "Session Mode",
+          "Sessionsläge",
           "20 sekunders uppvärmningscykel (inklusive uppvärmning)"
         ],
         [
@@ -598,19 +611,20 @@ window.PORTAL_I18N.sv = {
       "highlights": [
         "Den minsta hot knife som finns på marknaden",
         "Keramisk spets med snabb uppvärmning",
+        "160 mAh batteri",
         "USB-C med genomströmningsladdning",
         "Snygg kropp i aluminium",
         "Ultrakompakt: 3,94 × 0,5 × 0,25 tum",
         "Kladdfri upplockning och dosering",
         "Passar i fickan och resväskan",
-        "Fungerar med riggar, Micro+ och Hyer"
+        "Fungerar med riggar och G Pen Micro II"
       ],
       "warranty": "Begränsad garanti — se villkoren",
       "fullDescription": [
         "Möt helt nya G Pen Melt Hot Knife — den minsta hot knife som finns på marknaden och det snabbaste och renaste sättet att förbereda dina koncentrat. Med bara 3,94 tum i höjd, 0,5 tum i bredd och 0,25 tum i djup är Melt ultrakompakt, ultraportabel och gjord för att försvinna ner i vilken ficka eller resväska som helst.",
         "Melt är utformad för kladdfri upplockning och jämn, kontrollerad dosering och gör kladdiga situationer smörenkla. Den keramiska spetsen värms upp direkt för perfekta överföringar varje gång. Inga kladdiga verktyg. Inga reclaim-katastrofer. Inget fipplande.",
         "Och nu med USB-C och genomströmningsladdning kan du fortsätta använda Melt även när den är ansluten — för det enda som är värre än ett urladdat dab-verktyg är att vänta på att det ska laddas.",
-        "Med sin snygga aluminiumkropp, universella USB-C-port och G Pens karakteristiska siluett är Melt din nya vardagsfavorit — oavsett om du fyller en rigg, fyller på en G Pen Micro+ eller förbereder din G Pen Hyer.",
+        "Med sin snygga aluminiumkropp, universella USB-C-port och G Pens karakteristiska siluett är Melt din nya vardagsfavorit — oavsett om du fyller en rigg eller din G Pen Micro II.",
         "Liten storlek. Stor kraft. Inget kladd. Alltid redo."
       ],
       "box": {
@@ -700,11 +714,11 @@ window.PORTAL_I18N.sv = {
       "warranty": "Begränsad garanti — se villkoren",
       "fullDescription": [
         "Letar du efter det bästa batteriet för 510-patroner för diskreta sessioner på språng? Möt G Pen Hydout 510 Cartridge Battery — ett kompakt, dolt vape-batteri för 510-patroner som levererar riktig prestanda utan att avslöja dig.",
-        "Det här fickstora kraftpaketet har ett dolt magnetiskt munstycksskydd som håller patronen diskret och skyddad mot ljus (ja, det hjälper till att bevara oljans kvalitet), ett batteri på 400 mAh, justerbar spänning och en ljusstark LED-display för full kontroll över varje bloss. Hydout är kompatibel med de flesta 510-gängade patroner upp till 2 g och passar perfekt för mjuka, anpassningsbara sessioner — var du än är."
+        "Det här fickstora kraftpaketet har ett dolt magnetiskt munstycksskydd som håller patronen diskret och skyddad mot ljus (ja, det hjälper till att bevara oljans kvalitet), ett batteri på 400 mAh, justerbar spänning och en ljusstark LED-display för full kontroll över varje bloss. Andningsaktivering gör varje bloss helt knappfritt, och USB-C med genomströmningsladdning håller enheten redo att användas även medan den är ansluten. Hydout är kompatibel med de flesta 510-gängade patroner upp till 2 g och passar perfekt för mjuka, anpassningsbara sessioner — var du än är."
       ],
       "box": {
         "contents": [
-          "1x G Pen Hydout 510 Cartridge Battery",
+          "1x G Pen Hydout-batteri för 510-patroner",
           "1x Magnetiskt munstycksskydd",
           "510-patron ingår inte",
           "USB-C-laddkabel ingår inte"
@@ -756,7 +770,7 @@ window.PORTAL_I18N.sv = {
       "warranty": "Begränsad garanti — se villkoren",
       "fullDescription": [
         "G Pen Hydout Retro förenar en snygg, genomskinlig finish inspirerad av 90-talet med den förfinade tekniken bakom G Pens mest diskreta 510-batteri. Det magnetiska skalet omsluter patronen och skyddar den mot vardagligt slitage, samtidigt som utrustningen ser minimal och ren ut.",
-        "Hydout är utformad för mångsidighet och har variabla spänningslägen för anpassad värmekontroll samt en förvärmningsfunktion på 1,8 V som värmer tjockare koncentrat före användning. Den här Retro-utgåvan lägger också till andningsaktivering, så att varje bloss blir helt knappfritt, och USB-C med genomströmningsladdning, som håller enheten redo att användas även medan den är ansluten.",
+        "Hydout är utformad för mångsidighet och har variabla spänningslägen för anpassad värmekontroll samt en förvärmningsfunktion på 1,8 V som värmer tjockare koncentrat före användning. Hydout Retro har andningsaktivering, så att varje bloss blir helt knappfritt, och USB-C med genomströmningsladdning, som håller enheten redo att användas även medan den är ansluten.",
         "Med snabb USB-C-laddning, en tättslutande patronkammare som inte skramlar och kompatibilitet med de flesta 510-patroner levererar Hydout Retro modern prestanda under sitt nostalgiska genomskinliga skal.",
         "*510-patron ingår inte",
         "**USB-C-laddare ingår inte"
@@ -844,9 +858,9 @@ window.PORTAL_I18N.sv = {
       "warranty": "2 års begränsad garanti"
     },
     "Elite II": {
-      "description": "En förstklassig vaporizer för torkade örter med full konvektion som ger ren smak och tät ånga med exakt temperaturkontroll.",
+      "description": "En förstklassig vaporizer för torkade örter med hybriduppvärmning genom konvektion och konduktion som ger ren smak och tät ånga med exakt temperaturkontroll.",
       "highlights": [
-        "Uppvärmning med full konvektion",
+        "Hybriduppvärmning: konvektion + konduktion",
         "Exakt temperaturkontroll",
         "Keramisk kammare med stor kapacitet"
       ],

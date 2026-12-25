@@ -257,7 +257,7 @@ window.PORTAL_I18N.es = {
     "MSRP (CAD)": "PVPR (CAD)",
     "MSRP (EUR)": "PVPR (EUR)",
     "Not on the {region} price list": "No figura en la lista de precios de {region}",
-    "Set by your location": "Según tu ubicación",
+    "Set by your location": "Según su ubicación",
     "Pricing region": "Región de precios",
     "United States": "Estados Unidos",
     "Canada": "Canadá",
@@ -277,6 +277,18 @@ window.PORTAL_I18N.es = {
     "Sidecar Showerhead": "Sidecar con difusor",
     "Packaged Unit Weight": "Peso del producto empacado",
     "Packaged Unit Dimensions": "Dimensiones del producto empacado",
+    "Device Dimensions": "Dimensiones del dispositivo",
+    "Device Weight": "Peso del dispositivo",
+    "Renders": "Renders",
+    "Web Renders": "Renders para web",
+    "Video": "Video",
+    "Photo": "Foto",
+    "Logo": "Logo",
+    "Branding": "Branding",
+    "Sales Sheet": "Hoja de ventas",
+    "Primary": "Principal",
+    "Required": "Obligatorio",
+    "This zip does not include: {names}. Open each folder to download it.": "Este zip no incluye: {names}. Abra cada carpeta para descargarla.",
     "Downloaded {n} file": "Se descargó {n} archivo",
     "Downloaded {n} files": "Se descargaron {n} archivos",
     "Select a video to watch it, then download it or open it on YouTube where available.": "Seleccione un video para verlo y, cuando esté disponible, descárguelo o ábralo en YouTube.",
@@ -420,7 +432,8 @@ window.PORTAL_I18N.es = {
             "Tanque cerámico G Pen Micro II",
             "Boquilla de silicona",
             "*Sidecar del Micro II: se vende por separado",
-            "*Adaptador para rig de 14 mm del Micro II: se vende por separado"
+            "*Adaptador para rig de 14 mm del Micro II: se vende por separado",
+            "*Cable de carga USB-C no incluido"
           ]
         },
         "specs": [
@@ -590,19 +603,20 @@ window.PORTAL_I18N.es = {
       "highlights": [
         "El cuchillo caliente más pequeño del mercado",
         "Punta de cerámica de calentamiento rápido",
+        "Batería de 160mAh",
         "Carga simultánea USB-C (se puede usar mientras se carga)",
         "Elegante cuerpo de aluminio",
         "Ultracompacto: 3,94 × 0,5 × 0,25 in",
         "Recolección y depósito sin desorden",
         "Ideal para el bolsillo y el kit de viaje",
-        "Compatible con rigs, Micro+ y Hyer"
+        "Compatible con rigs y el G Pen Micro II"
       ],
       "warranty": "Garantía limitada — consulte la política",
       "fullDescription": [
-        "Le presentamos el nuevo G Pen Melt Hot Knife: el cuchillo caliente más pequeño del mercado y la forma más rápida y limpia de preparar sus concentrados. Con apenas 3.94 pulgadas de alto, 0.5 pulgadas de ancho y 0.25 pulgadas de profundidad, Melt es ultracompacto, ultraportátil y está hecho para desaparecer en cualquier bolsillo o kit de viaje.",
+        "Le presentamos el nuevo G Pen Melt Hot Knife: el cuchillo caliente más pequeño del mercado y la forma más rápida y limpia de preparar sus concentrados. Con apenas 3,94 pulgadas de alto, 0,5 pulgadas de ancho y 0,25 pulgadas de profundidad, Melt es ultracompacto, ultraportátil y está hecho para desaparecer en cualquier bolsillo o kit de viaje.",
         "Diseñado para recoger sin ensuciar y depositar con precisión, Melt convierte las situaciones más pegajosas en algo increíblemente sencillo. Su punta de cerámica de calentamiento rápido alcanza la temperatura al instante para lograr transferencias perfectas siempre. Sin herramientas pegajosas. Sin desastres de reclaim. Sin torpezas.",
         "Y ahora, con carga simultánea por USB-C, puede seguir usando Melt incluso mientras está conectado, porque lo único peor que una herramienta de dab sin batería es tener que esperar a que se cargue.",
-        "Con su elegante cuerpo de aluminio, su puerto universal USB-C y la inconfundible silueta de G Pen, Melt es su nuevo imprescindible diario: ya sea para cargar un rig, rellenar un G Pen Micro+ o preparar su G Pen Hyer.",
+        "Con su elegante cuerpo de aluminio, su puerto universal USB-C y la inconfundible silueta de G Pen, Melt es su nuevo imprescindible diario: ya sea para cargar un rig o rellenar su G Pen Micro II.",
         "Tamaño mínimo. Potencia máxima. Cero desorden. Siempre listo."
       ],
       "box": {
@@ -692,7 +706,7 @@ window.PORTAL_I18N.es = {
       "warranty": "Garantía limitada — consulte la política",
       "fullDescription": [
         "¿Busca la mejor batería para cartucho 510 en sesiones discretas donde quiera que vaya? Le presentamos la G Pen Hydout 510 Cartridge Battery: una batería compacta y disimulada para cartuchos 510 que ofrece un rendimiento serio sin llamar la atención.",
-        "Esta potencia de bolsillo incorpora una tapa magnética oculta para la boquilla que mantiene el cartucho discreto y protegido de la luz (sí, ayuda a preservar la calidad del aceite), una batería de 400mAh, voltaje ajustable y una pantalla LED brillante para controlar cada calada al detalle. Compatible con la mayoría de los cartuchos de rosca 510 de hasta 2g, la Hydout es ideal para sesiones suaves y personalizables, esté donde esté."
+        "Esta potencia de bolsillo incorpora una tapa magnética oculta para la boquilla que mantiene el cartucho discreto y protegido de la luz (sí, ayuda a preservar la calidad del aceite), una batería de 400mAh, voltaje ajustable y una pantalla LED brillante para controlar cada calada al detalle. La activación por inhalación permite caladas totalmente libres de botones, y la carga simultánea por USB-C mantiene el dispositivo listo para usar incluso mientras está conectado. Compatible con la mayoría de los cartuchos de rosca 510 de hasta 2g, la Hydout es ideal para sesiones suaves y personalizables, esté donde esté."
       ],
       "box": {
         "contents": [
@@ -748,7 +762,7 @@ window.PORTAL_I18N.es = {
       "warranty": "Garantía limitada — consulte la política",
       "fullDescription": [
         "El G Pen Hydout Retro combina un elegante acabado translúcido de inspiración noventera con la ingeniería refinada que respalda la batería 510 más discreta de G Pen. Su carcasa magnética envuelve el cartucho para protegerlo del uso diario y mantener un conjunto visualmente limpio y minimalista.",
-        "Pensado para la versatilidad, el Hydout incluye voltaje variable para un control de calor personalizado y una función de precalentamiento de 1,8V que ablanda los concentrados más densos antes de usarlos. Esta edición Retro suma además activación por inhalación, para caladas totalmente libres de botones, y carga simultánea por USB-C, que mantiene el dispositivo listo para usar incluso mientras está conectado.",
+        "Pensado para la versatilidad, el Hydout incluye voltaje variable para un control de calor personalizado y una función de precalentamiento de 1,8V que ablanda los concentrados más densos antes de usarlos. El Hydout Retro incorpora activación por inhalación, para caladas totalmente libres de botones, y carga simultánea por USB-C, que mantiene el dispositivo listo para usar incluso mientras está conectado.",
         "Con carga rápida USB-C, una cámara de cartucho ajustada y sin holguras, y compatibilidad con la mayoría de los cartuchos 510, el Hydout Retro ofrece rendimiento moderno bajo una carcasa translúcida llena de nostalgia.",
         "*Cartucho 510 no incluido",
         "**Cargador USB-C no incluido"
@@ -836,9 +850,9 @@ window.PORTAL_I18N.es = {
       "warranty": "Garantía limitada de 2 años"
     },
     "Elite II": {
-      "description": "Un vaporizador de hierba seca premium de convección completa que ofrece sabor puro y vapor denso con control de temperatura de precisión.",
+      "description": "Un vaporizador de hierba seca premium con calentamiento híbrido por convección y conducción, que ofrece sabor puro y vapor denso con control de temperatura de precisión.",
       "highlights": [
-        "Calentamiento por convección completa",
+        "Calentamiento híbrido por convección + conducción",
         "Control de temperatura de precisión",
         "Cámara de cerámica de gran capacidad"
       ],
