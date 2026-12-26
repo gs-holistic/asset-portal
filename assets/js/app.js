@@ -26,7 +26,7 @@
   var LANGS = { en: "English", es: "Español", de: "Deutsch", it: "Italiano", fr: "Français", pt: "Português (Brasil)",
                 sv: "Svenska", pl: "Polski", da: "Dansk" };
   function isLang(l) { return Object.prototype.hasOwnProperty.call(LANGS, l); }
-  var LANG_VER = "20261224f";   // bump with the other asset tokens
+  var LANG_VER = "20261226a";   // bump with the other asset tokens
   // Load a language pack once. English is a no-op (it IS the source).
   var _langLoading = {};
   function loadLangPack(l, cb) {
@@ -719,7 +719,7 @@
     cancelDropboxPulls();
     modalPushed = false;   // the page moved on; its overlay's history entry is just a past page now
     closeVideoModal(true);
-    if ($("#lightbox") && $("#lightbox").classList.contains("open")) closeLightbox(true);
+    if (lbOpen()) closeLightbox(true);
     document.body.classList.remove("has-selection");   // openDetail re-adds it if files stay ticked
     // Shared catalog deep link: render home behind it, then open the viewer.
     if (parts[0] === "catalog" && parts[1]) { renderHome(); openCatalog(parts[1]); return; }
@@ -768,8 +768,9 @@
       try {
         var ta = document.createElement("textarea");
         ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-        document.body.appendChild(ta); ta.select(); document.execCommand("copy");
-        document.body.removeChild(ta); toast(okMsg);
+        // Inside an open dialog the rest of the page can't be selected.
+        (openModalEl() || document.body).appendChild(ta); ta.select(); document.execCommand("copy");
+        ta.remove(); toast(okMsg);
       } catch (e) { toast(tr("Copy failed")); }
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -816,14 +817,9 @@
     if (String(t).indexOf(" / ") > 0) return String(t).split(" / ").map(typeLabel1).join(" / ");
     return typeLabel1(t);
   }
-  // Bind click + keyboard (Enter/Space) so role="button" elements are operable
-  // by keyboard, not just mouse.
-  function clickKey(el, fn) {
-    el.addEventListener("click", fn);
-    el.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") { e.preventDefault(); fn(e); }
-    });
-  }
+  // A plain left click on a real link: handled in the page. Anything else (Cmd or
+  // Ctrl click, middle click, Shift) is left to the browser: new tab, new window.
+  function plainClick(e) { return !e.defaultPrevented && !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey; }
   // Canonical Digital Assets tab order (matches the Dropbox-sync FOLDER_ORDER).
   var FOLDER_TAB_ORDER = ["Product Photos", "E-Comm Render Photos", "Lifestyle Photos", "Accessories", "Web Banners", "Logos", "Social Videos", "TV Screen Videos", "User Generated Content", "Packaging", "Documents", "Misc"];
   function folderRank(f) { var i = FOLDER_TAB_ORDER.indexOf(variantBase(f)); return i < 0 ? 99 : i; }
@@ -1427,39 +1423,42 @@
   }
 
   // ---- rendering: card -----------------------------------------------------
-  function cardHTML(p, layout) {
-    return (layout || state.layout) === "list" ? rowHTML(p) : gridCardHTML(p);
+  // level: the heading level that fits where the card sits. The name is the link;
+  // CSS stretches it over the whole card, with Download above it as its own button.
+  function cardHTML(p, layout, level) {
+    return (layout || state.layout) === "list" ? rowHTML(p, level || 3) : gridCardHTML(p, level || 3);
   }
-  function gridCardHTML(p) {
+  function cardLink(p) { return '<a class="card-link" href="' + productHash(p) + '">' + p.name + "</a>"; }
+  function gridCardHTML(p, level) {
     var showBrand = state.view === "both";
     return (
-      '<div class="card" data-id="' + pid(p) + '" tabindex="0" role="button" aria-label="' + tr("Open") + " " + p.name + '">' +
+      '<article class="card" data-id="' + pid(p) + '">' +
         '<div class="card-frame">' +
           (p.newBadge && !p.isLogo ? '<span class="tag-new' + (typeof p.newBadge === "string" ? " tag-new-" + p.newBadge : "") + '">' + tr("New") + '</span>' : "") +
           (showBrand ? '<span class="tag-brand">' + BRANDS[p.brand].name + "</span>" : "") +
           coverHTML(p) +
-          '<div class="quick">' +
-            '<button class="qbtn" data-act="download" title="' + tr("Download all") + '" aria-label="' + escapeHTML(tr("Download all") + " – " + tr(p.name)) + '">' + icon("download") + "</button>" +
-          "</div>" +
         "</div>" +
-        '<div class="card-name">' + p.name + "</div>" +
+        "<h" + level + ' class="card-name">' + cardLink(p) + "</h" + level + ">" +
         (p.label ? '<div class="card-label">' + tr(p.label) + "</div>" : "") +
         '<div class="card-sub">' + (p.isLogo ? p.total + " " + trn("logo files", p.total) : p.total + " " + trn("assets", p.total) + (p.label ? "" : " · " + tr(p.category))) + "</div>" +
-      "</div>"
+        '<div class="quick">' +
+          '<button type="button" class="qbtn" data-act="download" title="' + tr("Download all") + '" aria-label="' + escapeHTML(tr("Download all") + " – " + tr(p.name)) + '">' + icon("download") + "</button>" +
+        "</div>" +
+      "</article>"
     );
   }
-  function rowHTML(p) {
+  function rowHTML(p, level) {
     var showBrand = state.view === "both";
     return (
-      '<div class="card row" data-id="' + pid(p) + '" tabindex="0" role="button" aria-label="' + tr("Open") + " " + p.name + '">' +
+      '<article class="card row" data-id="' + pid(p) + '">' +
         '<div class="row-thumb">' + coverHTML(p) + "</div>" +
         '<div class="row-main">' +
-          '<div class="row-name">' + p.name + (p.newBadge && !p.isLogo ? ' <span class="row-new' + (typeof p.newBadge === "string" ? " row-new-" + p.newBadge : "") + '">' + tr("New") + '</span>' : "") + (p.label ? ' <span class="row-label">' + tr(p.label) + "</span>" : "") + "</div>" +
+          "<h" + level + ' class="row-name">' + cardLink(p) + (p.newBadge && !p.isLogo ? ' <span class="row-new' + (typeof p.newBadge === "string" ? " row-new-" + p.newBadge : "") + '">' + tr("New") + '</span>' : "") + (p.label ? ' <span class="row-label">' + tr(p.label) + "</span>" : "") + "</h" + level + ">" +
           '<div class="row-sub">' + (p.isLogo ? p.total + " " + trn("logo files", p.total) : p.total + " " + trn("assets", p.total) + (p.label ? "" : " · " + tr(p.category))) + "</div>" +
         "</div>" +
         (showBrand ? '<span class="row-brand">' + BRANDS[p.brand].name + "</span>" : "") +
-        '<button class="row-dl" data-act="download" title="' + tr("Download all") + '" aria-label="' + escapeHTML(tr("Download all") + " — " + p.name) + '">' + icon("download") + "</button>" +
-      "</div>"
+        '<button type="button" class="row-dl" data-act="download" title="' + tr("Download all") + '" aria-label="' + escapeHTML(tr("Download all") + " — " + p.name) + '">' + icon("download") + "</button>" +
+      "</article>"
     );
   }
 
@@ -1517,7 +1516,7 @@
             (f.blurb ? '<span class="fam-blurb">' + tr(f.blurb) + "</span>" : "") +
           "</div>" +
           '<div class="fam-body">' +
-            '<div class="' + gridClass + '">' + items.map(function (p) { return cardHTML(p, layout); }).join("") + "</div>" +
+            '<div class="' + gridClass + '">' + items.map(function (p) { return cardHTML(p, layout, 4); }).join("") + "</div>" +
           "</div>" +
         "</section>";
     }).join("");
@@ -1860,8 +1859,8 @@
           }).join("") + "</div>"
       : (c.region ? '<div class="cat-pills"><span class="cat-region">' + escapeHTML(c.region) + "</span></div>" : "");
     return '<div class="cat-card" data-cur="' + c.slug + '">' +
-      '<div class="cat-cover" role="button" tabindex="0" data-catopen aria-label="' + escapeHTML(tr("View")) + " " + alt + (multi ? " — " + escapeHTML(c.region) : "") + '">' +
-        cover + '<span class="cat-view">' + icon("eye") + " " + tr("View") + "</span></div>" +
+      '<a class="cat-cover" href="#catalog/' + c.slug + '" aria-label="' + escapeHTML(tr("View")) + " " + alt + (multi ? " — " + escapeHTML(c.region) : "") + '">' +
+        cover + '<span class="cat-view">' + icon("eye") + " " + tr("View") + "</span></a>" +
       '<div class="cat-meta"><span class="cat-grp">' + escapeHTML(tr(f.group)) + "</span>" +
         '<span class="cat-title">' + escapeHTML(f.title) + "</span></div>" +
       regions +
@@ -1885,11 +1884,16 @@
     $$(".cat-card", box).forEach(function (card) {
       var cover = $(".cat-cover", card), img = $(".cat-img", card);
       function cur() { return catalogBySlug(card.getAttribute("data-cur")); }
-      clickKey(cover, function () { navCatalog(card.getAttribute("data-cur")); });
+      cover.addEventListener("click", function (e) {
+        if (!plainClick(e)) return;
+        e.preventDefault();
+        navCatalog(card.getAttribute("data-cur"));
+      });
       $$(".cat-pill", card).forEach(function (p) {
         p.addEventListener("click", function (e) {
           e.stopPropagation();
           card.setAttribute("data-cur", p.getAttribute("data-slug"));
+          cover.setAttribute("href", "#catalog/" + p.getAttribute("data-slug"));
           $$(".cat-pill", card).forEach(function (q) {
             var on = q === p;
             q.classList.toggle("on", on);
@@ -1922,8 +1926,8 @@
     if (ov.__resize) window.removeEventListener("resize", ov.__resize);
     if (ov.__cancel) ov.__cancel();
     if (ov.__doc) { try { ov.__doc.destroy(); } catch (e) {} ov.__doc = null; }
+    modalClose(ov);
     ov.remove();
-    modalClose();   // restores scroll + returns focus to what opened it
   }
   // The user actually closing the viewer: tear down AND drop the catalog route.
   // True when this session opened the viewer by pushing a #catalog/ entry, so
@@ -1982,7 +1986,7 @@
     teardownCatalog();   // replace any open viewer, but keep the #catalog/ route
     catLastSlug = slug;
     setTitle(c.title + (c.region ? " (" + c.region + ")" : ""));
-    var ov = document.createElement("div");
+    var ov = document.createElement("dialog");
     ov.className = "catlb"; ov.id = "catlb";
     ov.innerHTML =
       '<div class="catlb-bar">' +
@@ -1991,7 +1995,7 @@
         '<div class="catlb-acts">' +
           '<button class="btn ghost sm" id="catlb-dl">' + icon("download") + " " + tr("Download PDF") + "</button>" +
           '<button class="btn ghost sm" id="catlb-share">' + icon("link") + " " + tr("Share") + "</button>" +
-          '<button class="catlb-x" id="catlb-x" aria-label="' + tr("Close viewer") + '">' + icon("x") + "</button>" +
+          '<button class="catlb-x" id="catlb-x" autofocus aria-label="' + tr("Close viewer") + '">' + icon("x") + "</button>" +
         "</div></div>" +
       '<div class="catlb-stage"><div class="catlb-load" id="catlb-load">' + tr("Loading catalog…") + '</div>' +
         '<canvas id="catlb-canvas" role="img" aria-label="' + escapeHTML(c.title) + '"></canvas></div>' +
@@ -2002,7 +2006,7 @@
         '<button class="btn ghost sm" id="catlb-zoom" aria-label="' + tr("Zoom in") + '">' + icon("search") + ' <span>' + tr("Zoom in") + "</span></button>" +
       "</div>";
     document.body.appendChild(ov);
-    modalOpen(ov, c.title, $("#catlb-x"));
+    modalOpen(ov, c.title, closeCatalog);
 
     // want: the page last asked for. Quick Next presses during a render add up.
     var doc = null, page = 1, want = 1, busy = false, zoomed = false;
@@ -2036,7 +2040,6 @@
     $("#catlb-prev").addEventListener("click", function () { go(want - 1); });
     $("#catlb-next").addEventListener("click", function () { go(want + 1); });
     ov.__key = function (e) {
-      if (e.key === "Escape") { closeCatalog(); return; }
       var dir = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
       if (!dir) return;
       // Zoomed wider than the screen: the arrows move across the page instead.
@@ -2172,7 +2175,7 @@
       '<button class="back" id="add-back">' + icon("arrowLeft") + " " + tr("Back to library") + "</button>" +
       '<div class="section-head"><h1>' + tr("Additional " + BRANDS[bk].name + " Products") + '</h1><span class="badge">' + legacy.length + " " + plural(legacy.length, "product", "products") + "</span></div>" +
       '<p class="additional-note">' + tr("Products we no longer sell — assets kept here for partners who still need them.") + "</p>" +
-      '<div class="grid">' + legacy.map(function (p) { return cardHTML(p, "grid"); }).join("") + "</div>";
+      '<div class="grid">' + legacy.map(function (p) { return cardHTML(p, "grid", 2); }).join("") + "</div>";
     $("#add-back").addEventListener("click", function () { navHome(true); });
     bindCards(ad);
   }
@@ -2248,7 +2251,7 @@
         var ext = ((local || "").match(/\.(png|jpe?g|pdf)$/i) || ["", ""])[1].toLowerCase();
         // A same-origin file downloads (with a real filename); a Dropbox one opens its page.
         lbItems.push({ src: full, name: m.name + (ext ? "." + ext : ""), url: m.url || m.thumb, file: local });
-        thumb = '<button class="mat-thumb mat-thumb-zoom" data-lbi="' + li + '" title="' + tr("Click preview to enlarge") + '" aria-label="' + tr("Enlarge") + " " + m.name.replace(/"/g, "") + '">' +
+        thumb = '<button type="button" class="mat-thumb mat-thumb-zoom" data-lbi="' + li + '" title="' + tr("Click preview to enlarge") + '" aria-label="' + tr("Enlarge") + " " + m.name.replace(/"/g, "") + '">' +
           '<img src="' + m.thumb + '" alt="' + m.name.replace(/"/g, "") + '" loading="lazy" decoding="async"/>' +
           '<span class="mat-zoom-badge">' + icon("search") + "</span></button>";
       } else {
@@ -2257,28 +2260,28 @@
       return '<div class="mat-row" data-matname="' + escapeHTML(m.name) + '">' + thumb +
         '<div class="mat-info"><div class="mat-name">' + escapeHTML(m.name) + "</div>" +
           (m.dim || m.sku ? '<div class="mat-dim">' + [m.dim ? tr(m.dim) : "", m.sku ? tr("SKU") + " " + m.sku : ""].filter(Boolean).join(" · ") + "</div>" : "") + "</div>" +
-        '<div class="mat-qty"><button class="mat-step" data-step="-1" aria-label="' + escapeHTML(tr("Decrease") + ": " + m.name) + '">–</button>' +
-          '<input type="number" min="0" step="1" inputmode="numeric" value="0" data-mat="' + i + '" aria-label="' + tr("Quantity for") + " " + m.name.replace(/"/g, "") + '"/>' +
-          '<button class="mat-step" data-step="1" aria-label="' + escapeHTML(tr("Increase") + ": " + m.name) + '">+</button></div>' +
+        '<div class="mat-qty"><button type="button" class="mat-step" data-step="-1" aria-label="' + escapeHTML(tr("Decrease") + ": " + m.name) + '">–</button>' +
+          '<input type="number" min="0" step="1" inputmode="numeric" value="0" name="qty-' + (i + 1) + '" data-mat="' + i + '" aria-label="' + tr("Quantity for") + " " + m.name.replace(/"/g, "") + '"/>' +
+          '<button type="button" class="mat-step" data-step="1" aria-label="' + escapeHTML(tr("Increase") + ": " + m.name) + '">+</button></div>' +
       "</div>";
     }).join("");
 
     pg.innerHTML = head +
       '<p class="mat-lead">' + icon("info") + " " + tr("Set a quantity for each item, add your store details, then send your request.") +
         (lbItems.length ? " " + tr("Select a preview to enlarge it.") : "") + "</p>" +
-      '<div class="mat-layout">' +
+      '<form class="mat-layout" id="mat-form" novalidate aria-labelledby="mat-side-h">' +
         '<div class="mat-list">' + rows + "</div>" +
         '<aside class="mat-side">' +
-          '<div class="mat-side-h">' + tr("Your details") + '</div>' +
+          '<div class="mat-side-h" id="mat-side-h">' + tr("Your details") + '</div>' +
           '<div class="mat-fields">' +
-            '<label class="mat-field"><span>' + tr("Store Name") + '</span><input type="text" id="mat-store-name" autocomplete="organization" aria-required="true" placeholder="' + tr("Store name") + '"/></label>' +
-            '<label class="mat-field"><span>' + tr("Mailing Address") + '</span><input type="text" id="mat-store-address" autocomplete="street-address" aria-required="true" placeholder="' + tr("Street, City, Postal code") + '"/></label>' +
-            '<label class="mat-field"><span>' + tr("Email Address") + '</span><input type="email" id="mat-store-email" autocomplete="email" inputmode="email" aria-required="true" placeholder="you@store.com"/></label>' +
+            '<label class="mat-field"><span>' + tr("Store Name") + '</span><input type="text" id="mat-store-name" name="store" autocomplete="organization" required placeholder="' + tr("Store name") + '"/></label>' +
+            '<label class="mat-field"><span>' + tr("Mailing Address") + '</span><input type="text" id="mat-store-address" name="address" autocomplete="street-address" required placeholder="' + tr("Street, City, Postal code") + '"/></label>' +
+            '<label class="mat-field"><span>' + tr("Email Address") + '</span><input type="email" id="mat-store-email" name="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" inputmode="email" required placeholder="you@store.com"/></label>' +
           "</div>" +
-          '<button class="btn lg mat-order-btn" id="mat-order">' + icon("mail") + " " + tr("Order Materials") + '<span id="mat-count"></span></button>' +
+          '<button type="submit" class="btn lg mat-order-btn" id="mat-order">' + icon("mail") + " " + tr("Order Materials") + '<span id="mat-count"></span></button>' +
           '<p class="mat-side-note">' + tr("You’ll confirm and send from your email app.") + '</p>' +
         "</aside>" +
-      "</div>";
+      "</form>";
 
     // The order so far, kept while the visitor browses other products and across a
     // reload. Contact details stay in memory only: these are shared store computers.
@@ -2318,7 +2321,8 @@
     $$("[data-lbi]", pg).forEach(function (t) {
       t.addEventListener("click", function () { openLightbox(lbItems, +t.getAttribute("data-lbi")); });
     });
-    $("#mat-order").addEventListener("click", function () { submitMaterialOrder(mats); });
+    // novalidate: our own checks and messages run, in the reader's language.
+    $("#mat-form").addEventListener("submit", function (e) { e.preventDefault(); submitMaterialOrder(mats); });
     updateMatCount();
     // Arrived from a product page's "Order" tile: that piece is set to 1 and in view.
     if (pendingMat) {
@@ -2454,14 +2458,14 @@
     return '<div class="loc-store" data-store>' +
         '<div class="loc-store-h">' +
           '<span class="loc-store-n">' + tr("Store") + ' <span class="loc-store-i">' + n + "</span></span>" +
-          '<button class="loc-remove" data-remove title="' + tr("Remove this store") + '">' + icon("trash") + " " + tr("Remove") + "</button>" +
+          '<button type="button" class="loc-remove" data-remove title="' + tr("Remove this store") + '">' + icon("trash") + " " + tr("Remove") + "</button>" +
         "</div>" +
         '<div class="loc-fields">' +
-          '<label class="mat-field loc-wide"><span>' + tr("Store Name") + '</span><input type="text" data-f="name" autocomplete="organization" aria-required="true" placeholder="' + tr("Store name") + '"/></label>' +
-          '<label class="mat-field loc-wide"><span>' + tr("Address") + '</span><input type="text" data-f="address" autocomplete="street-address" aria-required="true" placeholder="' + tr("Street, City, Postal code") + '"/></label>' +
+          '<label class="mat-field loc-wide"><span>' + tr("Store Name") + '</span><input type="text" name="store-name" data-f="name" autocomplete="organization" required placeholder="' + tr("Store name") + '"/></label>' +
+          '<label class="mat-field loc-wide"><span>' + tr("Address") + '</span><input type="text" name="store-address" data-f="address" autocomplete="street-address" required placeholder="' + tr("Street, City, Postal code") + '"/></label>' +
           '<div class="loc-row">' +
-            '<label class="mat-field"><span>' + tr("Phone") + '</span><input type="tel" data-f="phone" autocomplete="tel" placeholder="(555) 555-5555"/></label>' +
-            '<label class="mat-field"><span>' + tr("Website") + '</span><input type="url" data-f="website" autocomplete="url" placeholder="yourstore.com"/></label>' +
+            '<label class="mat-field"><span>' + tr("Phone") + '</span><input type="tel" name="store-phone" data-f="phone" autocomplete="tel" placeholder="(555) 555-5555"/></label>' +
+            '<label class="mat-field"><span>' + tr("Website") + '</span><input type="url" name="store-website" data-f="website" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="url" placeholder="yourstore.com"/></label>' +
           "</div>" +
         "</div>" +
       "</div>";
@@ -2490,22 +2494,22 @@
       '<div class="section-head"><h1>' + tr("Store Locator Request") + '</h1></div>' +
       '<p class="mat-lead">' + icon("info") + "<span>" + tr("Add each store you'd like listed on our official locator, then send your request. Have more than one location? Use <strong>Add another store</strong> to include them all.") + "</span>" +
       "</p>" +
-      '<div class="mat-layout">' +
+      '<form class="mat-layout" id="loc-form" novalidate aria-labelledby="loc-side-h">' +
         '<div class="loc-left">' +
           '<div class="loc-stores" id="loc-stores">' + storeBlockHTML(1) + "</div>" +
-          '<button class="btn ghost loc-add" id="loc-add">' + icon("plus") + " " + tr("Add another store") + "</button>" +
+          '<button type="button" class="btn ghost loc-add" id="loc-add">' + icon("plus") + " " + tr("Add another store") + "</button>" +
         "</div>" +
         '<aside class="mat-side">' +
-          '<div class="mat-side-h">' + tr("Your contact info") + '</div>' +
+          '<div class="mat-side-h" id="loc-side-h">' + tr("Your contact info") + '</div>' +
           '<div class="mat-fields">' +
-            '<label class="mat-field"><span>' + tr("Your Name") + '</span><input type="text" id="loc-contact-name" autocomplete="name" aria-required="true" placeholder="' + tr("Full name") + '"/></label>' +
-            '<label class="mat-field"><span>' + tr("Email Address") + '</span><input type="email" id="loc-contact-email" autocomplete="email" inputmode="email" aria-required="true" placeholder="you@company.com"/></label>' +
-            '<label class="mat-field"><span>' + tr("Phone") + ' <em>' + tr("(optional)") + '</em></span><input type="tel" id="loc-contact-phone" autocomplete="tel" placeholder="(555) 555-5555"/></label>' +
+            '<label class="mat-field"><span>' + tr("Your Name") + '</span><input type="text" id="loc-contact-name" name="name" autocomplete="name" required placeholder="' + tr("Full name") + '"/></label>' +
+            '<label class="mat-field"><span>' + tr("Email Address") + '</span><input type="email" id="loc-contact-email" name="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" inputmode="email" required placeholder="you@company.com"/></label>' +
+            '<label class="mat-field"><span>' + tr("Phone") + ' <em>' + tr("(optional)") + '</em></span><input type="tel" id="loc-contact-phone" name="phone" autocomplete="tel" placeholder="(555) 555-5555"/></label>' +
           "</div>" +
-          '<button class="btn lg mat-order-btn" id="loc-submit">' + icon("mail") + " " + tr("Submit Request") + '<span id="loc-count"></span></button>' +
+          '<button type="submit" class="btn lg mat-order-btn" id="loc-submit">' + icon("mail") + " " + tr("Submit Request") + '<span id="loc-count"></span></button>' +
           '<p class="mat-side-note">' + tr("You’ll confirm and send from your email app.") + '</p>' +
         "</aside>" +
-      "</div>";
+      "</form>";
 
     var stores = $("#loc-stores");
     function renumber() {
@@ -2544,7 +2548,7 @@
     bindRemove(stores);
     renumber();
     $("#loc-back").addEventListener("click", function () { navHome(true); });
-    $("#loc-submit").addEventListener("click", submitLocatorRequest);
+    $("#loc-form").addEventListener("submit", function (e) { e.preventDefault(); submitLocatorRequest(); });
     restoreFormState(draft);
     $(".mat-layout", pg).addEventListener("input", function () { locDraft = captureFormState(); });
   }
@@ -2592,27 +2596,19 @@
       encodeURIComponent("Add to Store Locator") + "&body=" + encodeURIComponent(body);
   }
   function emptyState() {
-    return '<p style="grid-column:1/-1;color:var(--stone);font-size:14px;padding:30px 0;">' + tr("No assets match your filters.") + ' <a href="mailto:' + CFG.requestEmail + '" style="text-decoration:underline;">' + tr("Request one →") + "</a></p>";
+    return '<p style="grid-column:1/-1;color:var(--stone);font-size:0.875rem;padding:30px 0;">' + tr("No assets match your filters.") + ' <a href="mailto:' + CFG.requestEmail + '" style="text-decoration:underline;">' + tr("Request one →") + "</a></p>";
   }
 
   function bindCards(ctx) {
     $$(".card", ctx).forEach(function (card) {
       var id = card.getAttribute("data-id");
       var p = PRODUCTS.filter(function (x) { return pid(x) === id; })[0];
-      card.addEventListener("click", function (e) {
-        var act = e.target.closest("[data-act]");
-        if (act) {
-          e.stopPropagation();
-          downloadAll(p);
-          return;
-        }
+      var act = $("[data-act]", card), link = $(".card-link", card);
+      if (act) act.addEventListener("click", function () { downloadAll(p); });
+      if (link) link.addEventListener("click", function (e) {
+        if (!plainClick(e)) return;
+        e.preventDefault();
         navTo(p);
-      });
-      card.addEventListener("keydown", function (e) {
-        // Only the card itself — Enter on its inner "Download all" button must
-        // reach that button's click handler, not open the product.
-        if (e.target !== card) return;
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navTo(p); }
       });
     });
   }
@@ -2935,7 +2931,9 @@
       d.innerHTML =
         '<button class="back" id="back-btn">' + icon("arrowLeft") + " " + tr("Back to library") + "</button>" +
         '<div class="detail-hero">' +
-          '<div class="detail-cover-lg' + (p.cover ? " clickable" : "") + '"' + (p.cover ? ' id="hero-cover" role="button" tabindex="0" aria-label="' + escapeHTML(tr("Enlarge {name}").replace("{name}", fullName)) + '"' : "") + ">" + coverHTML(p, true) + "</div>" +
+          (p.cover
+            ? '<button type="button" class="detail-cover-lg clickable" id="hero-cover" aria-label="' + escapeHTML(tr("Enlarge {name}").replace("{name}", fullName)) + '">' + coverHTML(p, true) + "</button>"
+            : '<div class="detail-cover-lg">' + coverHTML(p, true) + "</div>") +
           '<div class="detail-info">' +
             '<div class="detail-eyebrow">' + typeLine + "</div>" +
             "<h1>" + fullName + "</h1>" +
@@ -3013,7 +3011,7 @@
         });
       });
       $$("[data-play]", d).forEach(function (el) {
-        clickKey(el, function () {
+        el.addEventListener("click", function () {
           openVideoModal(el.getAttribute("data-play"), el.getAttribute("data-title"), el.getAttribute("data-dl"), el.getAttribute("data-dlname"), el.getAttribute("data-share"));
         });
       });
@@ -3035,7 +3033,7 @@
       });
       $("#back-btn").addEventListener("click", function () { navHome(true); });
       var heroCover = $("#hero-cover");
-      if (heroCover) clickKey(heroCover, function () { 
+      if (heroCover) heroCover.addEventListener("click", function () {
         // Our own cover image can be saved; one on Shopify's CDN can only be opened.
         var ext = /^assets\//.test(p.cover) && (p.cover.match(/\.\w+(?=$|\?)/) || [])[0];
         openLightbox([{ src: p.cover, name: fullName + (ext || ""), url: p.cover, file: ext ? p.cover : null }], 0);
@@ -3536,9 +3534,10 @@
       // (not the raw= playback variant), else the YouTube/Vimeo page.
       var share = v.mp4 || v.youtube || v.url || "";
 
-      var thumb = '<div class="vthumb' + (playSrc ? " vplay" : "") + '"' +
-        (playSrc ? ' data-play="' + playSrc + '" data-title="' + escapeHTML(shown) + '"' + (dl ? ' data-dl="' + dl + '" data-dlname="' + dlname + '"' : "") + (share ? ' data-share="' + escapeHTML(share) + '"' : "") + ' role="button" tabindex="0" aria-label="' + escapeHTML(tr("Watch video") + " — " + shown) + '"' : "") + ">" +
-        poster + '<span class="play-badge">' + icon("play") + "</span>" + (playSrc ? '<span class="vthumb-hint">' + tr("Watch video") + "</span>" : "") + "</div>";
+      var vtag = playSrc ? "button" : "div";
+      var thumb = "<" + vtag + ' class="vthumb' + (playSrc ? " vplay" : "") + '"' +
+        (playSrc ? ' data-play="' + playSrc + '" data-title="' + escapeHTML(shown) + '"' + (dl ? ' data-dl="' + dl + '" data-dlname="' + dlname + '"' : "") + (share ? ' data-share="' + escapeHTML(share) + '"' : "") + ' type="button" aria-label="' + escapeHTML(tr("Watch video") + " — " + shown) + '"' : "") + ">" +
+        poster + '<span class="play-badge">' + icon("play") + "</span>" + (playSrc ? '<span class="vthumb-hint">' + tr("Watch video") + "</span>" : "") + "</" + vtag + ">";
 
       // Only offer a download when there's a real downloadable file; watch-only
       // tutorials (YouTube/Vimeo) just show Watch + the YouTube link.
@@ -3566,39 +3565,34 @@
     return link + (link.indexOf("?") === -1 ? "?raw=1" : "&raw=1");
   }
   // Large in-browser video player (modal overlay).
-  // ---- shared dialog behavior for the three overlays (lightbox, video, catalog):
-  // dialog role, focus moved in, Tab kept inside, page scroll locked, and focus
-  // handed back to whatever opened it on close.
-  var _modalReturn = null;
+  // ---- shared behavior for the three overlays (lightbox, video, catalog) ----
+  // Each is a native <dialog> opened with showModal(): the browser makes the page
+  // behind it inert, keeps focus inside, closes it on Esc or the phone's back
+  // gesture, and hands focus back to whatever opened it.
+  var modalY = 0;
   function openModalEl() { return $("#vlb") || $("#catlb") || (lbOpen() ? $("#lightbox") : null); }
-  function modalOpen(ov, label, focusEl) {
-    ov.setAttribute("role", "dialog");
-    ov.setAttribute("aria-modal", "true");
+  // onClose runs when the browser closed the dialog itself, so our own cleanup
+  // (history entry, player, route) still happens.
+  function modalOpen(ov, label, onClose) {
     if (label) ov.setAttribute("aria-label", label);
-    if (!_modalReturn) _modalReturn = document.activeElement;
-    document.body.style.overflow = "hidden";
-    setTimeout(function () { var f = focusEl || ov; if (f && f.focus) f.focus({ preventScroll: true }); }, 0);
+    if (!ov.__wired) {
+      ov.__wired = true;
+      ov.addEventListener("close", function () { if (!ov.open && ov.isConnected) onClose(); });
+    }
+    modalY = window.pageYOffset;
+    ov.appendChild($("#toast"));   // messages must sit inside the dialog to be seen and read out
+    ov.showModal();
   }
-  function modalClose() {
-    if (openModalEl()) return;   // another overlay is still up
-    document.body.style.overflow = "";
-    var back = _modalReturn; _modalReturn = null;
-    if (back && back !== document.body && document.contains(back)) back.focus({ preventScroll: true });
-  }
-  function modalTrap(e) {
-    if (e.key !== "Tab") return;
-    var ov = openModalEl(); if (!ov) return;
-    var f = $$("button, a[href], input, select, textarea, video[controls], iframe, [tabindex]:not([tabindex='-1'])", ov)
-      .filter(function (el) { return !el.disabled && el.offsetParent !== null; });
-    if (!f.length) { e.preventDefault(); return; }
-    var first = f[0], last = f[f.length - 1];
-    if (!ov.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
-    else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  function modalClose(ov) {
+    var t = $("#toast");
+    if (ov.contains(t)) document.body.appendChild(t);
+    if (ov.open) ov.close();
+    // Safari can still scroll the page behind an open dialog: put it back.
+    if (window.pageYOffset !== modalY) window.scrollTo({ top: modalY, behavior: "instant" });
   }
   function openVideoModal(src, title, dlUrl, dlName, shareUrl) {
     closeVideoModal(true);   // a replaced player reuses the open one's history entry
-    var ov = document.createElement("div");
+    var ov = document.createElement("dialog");
     ov.className = "vlb"; ov.id = "vlb";
     // Vimeo/YouTube embeds play in an iframe; real MP4s use a <video> element.
     var isEmbed = /player\.vimeo\.com|youtube\.com\/embed/.test(src);
@@ -3615,7 +3609,7 @@
           (dlUrl ? '<button class="btn vlb-dl">' + icon("download") + " " + tr("Download video") + "</button>" : "") +
         "</span></div>";
     document.body.appendChild(ov);
-    modalOpen(ov, title || tr("Video player"), $(".vlb-close", ov));
+    modalOpen(ov, title || tr("Video player"), closeVideoModal);
     pushModalState();
     ov.addEventListener("click", function (e) { if (e.target === ov || e.target.classList.contains("vlb-stage")) closeVideoModal(); });
     $(".vlb-close", ov).addEventListener("click", closeVideoModal);
@@ -3626,7 +3620,7 @@
   }
   function closeVideoModal(fromPop) {
     var ov = $("#vlb");
-    if (ov) { var v = $("video", ov); if (v) v.pause(); ov.remove(); modalClose(); if (fromPop !== true) popModalState(); }
+    if (ov) { var v = $("video", ov); if (v) v.pause(); modalClose(ov); ov.remove(); if (fromPop !== true) popModalState(); }
   }
   // An open lightbox / video is one history entry, so Back (the Android back
   // gesture) closes it instead of leaving the page. The entry keeps the same URL,
@@ -3692,15 +3686,15 @@
       return (
         '<div class="gcell' + (on ? " sel" : "") + '" data-key="' + escapeHTML(key) + '">' +
           '<label class="gselect"><input type="checkbox" class="gcheck"' + (on ? " checked" : "") + ' aria-label="' + tr("Select {name}").replace("{name}", nm) + '"/></label>' +
-          '<div class="gthumb' + (ext || vid ? " is-video" : "") + '" role="button" tabindex="0" aria-label="' + tr(ext || vid ? "Play {name}" : "Enlarge {name}").replace("{name}", nm) + '"' + lbAttr + ytAttr + ">" + thumb +
-            (file.format ? '<span class="gfmt">' + fmt + "</span>" : "") + "</div>" +
+          '<button type="button" class="gthumb' + (ext || vid ? " is-video" : "") + '" aria-label="' + tr(ext || vid ? "Play {name}" : "Enlarge {name}").replace("{name}", nm) + '"' + lbAttr + ytAttr + ">" + thumb +
+            (file.format ? '<span class="gfmt">' + fmt + "</span>" : "") + "</button>" +
           // The format tag on the thumbnail already says JPG/PNG/MP4, so the visible
           // name drops the extension (and stops "_ALF2043.j/pg" splitting); the
           // tooltip, aria label and download keep the full filename.
           '<div class="gbar"><span class="gn" title="' + nm + '">' + (file.format ? escapeHTML(own(window.PORTAL_FILE_NAMES || {}, file.name) ? window.PORTAL_FILE_NAMES[file.name] : file.name) : nm) + '</span>' +
           '<span class="ga">' +
-            '<span role="button" tabindex="0" data-copy="' + escapeHTML(file.url || "#") + '" aria-label="' + tr("Copy link to {name}").replace("{name}", nm) + '" title="' + tr("Copy link") + '">' + icon("link") + "</span>" +
-            '<span role="button" tabindex="0" data-dl="' + escapeHTML(file.file || file.url || "#") + '" data-name="' + nm + '"' + (file.file ? ' data-direct="1"' : "") +  ' aria-label="' + tr(ext ? "Watch {name}" : "Download {name}").replace("{name}", nm) + '" title="' + tr(ext ? "Watch on YouTube" : "Download") + '">' + icon(ext ? "play" : "download") + "</span>" +
+            '<button type="button" data-copy="' + escapeHTML(file.url || "#") + '" aria-label="' + tr("Copy link to {name}").replace("{name}", nm) + '" title="' + tr("Copy link") + '">' + icon("link") + "</button>" +
+            '<button type="button" data-dl="' + escapeHTML(file.file || file.url || "#") + '" data-name="' + nm + '"' + (file.file ? ' data-direct="1"' : "") +  ' aria-label="' + tr(ext ? "Watch {name}" : "Download {name}").replace("{name}", nm) + '" title="' + tr(ext ? "Watch on YouTube" : "Download") + '">' + icon(ext ? "play" : "download") + "</button>" +
           "</span></div>" +
         "</div>"
       );
@@ -3708,10 +3702,10 @@
     $$(".gthumb", g).forEach(function (t) {
       var idx = t.getAttribute("data-lbidx");
       if (idx === null) return;
-      clickKey(t, function () { openLightbox(items, +idx); });
+      t.addEventListener("click", function () { openLightbox(items, +idx); });
     });
     $$(".gthumb[data-yt]", g).forEach(function (t) {
-      clickKey(t, function () { downloadOne(t.getAttribute("data-yt")); });
+      t.addEventListener("click", function () { downloadOne(t.getAttribute("data-yt")); });
     });
     // per-asset selection checkboxes (with Dropbox-style shift-click range)
     $$(".gcell", g).forEach(function (cell, idx) {
@@ -3733,13 +3727,13 @@
       });
     });
     $$("[data-dl]", g).forEach(function (b) {
-      clickKey(b, function () {
+      b.addEventListener("click", function () {
         if (b.getAttribute("data-direct")) directDownload(b.getAttribute("data-dl"), b.getAttribute("data-name"));
         else downloadOne(b.getAttribute("data-dl"));
       });
     });
     $$("[data-copy]", g).forEach(function (b) {
-      clickKey(b, function () {
+      b.addEventListener("click", function () {
         var url = b.getAttribute("data-copy");
         if (!url || url === "#") { toast(tr("No link yet")); return; }
         copyText(url, tr("Link copied"));
@@ -3972,7 +3966,7 @@
     var wasOpen = lbOpen();
     $("#lightbox").classList.add("open");
     document.body.classList.add("lb-open");
-    if (!wasOpen) { modalOpen($("#lightbox"), tr("Asset preview"), $("#lb-close")); pushModalState(); }
+    if (!wasOpen) { modalOpen($("#lightbox"), tr("Asset preview"), closeLightbox); pushModalState(); }
   }
   function lbCurrent() { return lbItems[lbIdx] || {}; }
   // A synced asset the lightbox should PLAY rather than show as a still.
@@ -4036,7 +4030,7 @@
     $("#lightbox img").removeAttribute("src");
     lbResetVideo();
     lbItems = [];
-    modalClose();
+    modalClose($("#lightbox"));
     if (fromPop !== true) popModalState();
   }
   function lbOpen() { return $("#lightbox").classList.contains("open"); }
@@ -4102,8 +4096,11 @@
     });
     var homeLink = $("#home-link");
     if (homeLink) {
-      homeLink.addEventListener("click", function () { clearSearch(); navHome(); window.scrollTo({ top: 0, behavior: "instant" }); });
-      homeLink.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); clearSearch(); navHome(); window.scrollTo({ top: 0, behavior: "instant" }); } });
+      homeLink.addEventListener("click", function (e) {
+        if (!plainClick(e)) return;
+        e.preventDefault();
+        clearSearch(); navHome(); window.scrollTo({ top: 0, behavior: "instant" });
+      });
     }
 
     // sort toggle
@@ -4183,7 +4180,9 @@
       }, 120);
     });
     searchEl.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") { hideSuggest(); if (state.query) { searchEl.blur(); openTopResult(); } }
+      // Not while Japanese, Chinese or Korean text is still being composed: that Enter
+      // confirms the characters. keyCode 229 covers Safari, which reports it late.
+      if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { hideSuggest(); if (state.query) { searchEl.blur(); openTopResult(); } }
     });
     if (clearEl) clearEl.addEventListener("click", function () {
       searchEl.value = ""; state.query = ""; state.fileFacet = ""; syncClear(); renderHome(true); searchEl.focus();
@@ -4238,12 +4237,10 @@
 
     // keyboard shortcuts
     document.addEventListener("keydown", function (e) {
-      modalTrap(e);
       var el = document.activeElement;
       var typing = el && /^(INPUT|TEXTAREA)$/.test(el.tagName);
       if (e.key === "Escape") {
-        if ($("#vlb")) { closeVideoModal(); return; }
-        if (lbOpen()) { closeLightbox(); return; }
+        if (openModalEl()) return;   // the browser closes the dialog
         if (typing && el.id === "search") { el.value = ""; state.query = ""; var ce = $("#search-clear"); if (ce) ce.classList.remove("show"); el.blur(); renderHome(true); }
         return;
       }

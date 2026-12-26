@@ -79,7 +79,7 @@
        (layout shift up to 0.9). If a script fails, the page is revealed after 15s; only
        app.js lifts "deep" (which hides the home hero/search on a deep link). -->
   <script>document.documentElement.classList.add("booting");if(location.hash.length>1)document.documentElement.classList.add("deep");setTimeout(function(){document.documentElement.classList.remove("booting")},15000);</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261224f" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261226a" />
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n>Skip to content</a>
@@ -88,10 +88,10 @@
   <!-- NAV -->
   <header class="nav">
     <div class="wrap nav-inner">
-      <div class="brandmark" id="home-link" role="button" tabindex="0" aria-label="G Pen Brand Assets Portal">
+      <a class="brandmark" id="home-link" href="./" aria-label="G Pen Brand Assets Portal">
         <span class="sq"><img src="assets/img/gpen-g-white-96.png" alt="" width="96" height="95" decoding="async" /></span>
         <span class="lib">G Pen Brand Assets Portal</span>
-      </div>
+      </a>
       <nav class="nav-actions" aria-label="Primary" data-i18n-aria>
         <!-- Language selector. The globe makes it read as *language* at a glance;
              a bare code would look like a filter. Menu is built by app.js. -->
@@ -249,7 +249,7 @@
   </footer>
 
   <!-- LIGHTBOX / ASSET VIEWER -->
-  <div class="lightbox" id="lightbox">
+  <dialog class="lightbox" id="lightbox">
     <button class="lb-close" id="lb-close" aria-label="Close" data-i18n-aria><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     <button class="lb-nav lb-prev" id="lb-prev" aria-label="Previous" data-i18n-aria><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
     <button class="lb-nav lb-next" id="lb-next" aria-label="Next" data-i18n-aria><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
@@ -272,7 +272,7 @@
         <button class="btn sm" id="lb-dl"></button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
@@ -282,7 +282,7 @@
   </button>
 
   <script src="assets/data/synced.js?v=1798159942802"></script>
-  <script src="assets/data/assets.js?v=20261224f"></script>
-  <script src="assets/js/app.js?v=20261224f"></script>
+  <script src="assets/data/assets.js?v=20261226a"></script>
+  <script src="assets/js/app.js?v=20261226a"></script>
 </body>
 </html>
