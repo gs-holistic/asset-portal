@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <!-- Product pages live at /gpen/<name>/, so every relative path starts at the root. -->
+  <base href="/" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>G Pen Brand Assets Portal | Product Photos, Logos, Catalogs</title>
   <meta name="description" content="Download official G Pen product photos, videos, logos, one sheets and catalogs, plus SKU, packaging and MSRP details for retailers, distributors and press." />
@@ -78,8 +80,8 @@
        (#gpen/…, #materials) never paints the home hero first and then jumps
        (layout shift up to 0.9). If a script fails, the page is revealed after 15s; only
        app.js lifts "deep" (which hides the home hero/search on a deep link). -->
-  <script>document.documentElement.classList.add("booting");if(location.hash.length>1)document.documentElement.classList.add("deep");setTimeout(function(){document.documentElement.classList.remove("booting")},15000);</script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261226a" />
+  <script>document.documentElement.classList.add("booting");if(location.hash.length>1||/^\/gpen\/./.test(location.pathname))document.documentElement.classList.add("deep");setTimeout(function(){document.documentElement.classList.remove("booting")},15000);</script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261227a" />
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n>Skip to content</a>
@@ -282,7 +284,7 @@
   </button>
 
   <script src="assets/data/synced.js?v=1798159942802"></script>
-  <script src="assets/data/assets.js?v=20261226a"></script>
-  <script src="assets/js/app.js?v=20261226a"></script>
+  <script src="assets/data/assets.js?v=20261227a"></script>
+  <script src="assets/js/app.js?v=20261227a"></script>
 </body>
 </html>

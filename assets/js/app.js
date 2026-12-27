@@ -26,7 +26,7 @@
   var LANGS = { en: "English", es: "Español", de: "Deutsch", it: "Italiano", fr: "Français", pt: "Português (Brasil)",
                 sv: "Svenska", pl: "Polski", da: "Dansk" };
   function isLang(l) { return Object.prototype.hasOwnProperty.call(LANGS, l); }
-  var LANG_VER = "20261226a";   // bump with the other asset tokens
+  var LANG_VER = "20261227a";   // bump with the other asset tokens
   // Load a language pack once. English is a no-op (it IS the source).
   var _langLoading = {};
   function loadLangPack(l, cb) {
@@ -633,6 +633,34 @@
   // folder (search results). Loading a page ignores it: folders always open
   // collapsed, and older links that carry one still land on the product.
   function productHash(p, folder) { return "#" + p.brand + "/" + slugify(p.name) + (folder ? "?f=" + encodeURIComponent(folder) : ""); }
+  // Every listed product has its own address, /gpen/<name>/, with a real page behind
+  // it (scripts/build-static.mjs). The other views stay on the home page: /#materials.
+  // Inside the app a view is always named by its hash form ("#gpen/dash-ii"); these
+  // translate to and from what the address bar shows.
+  function viewHash() {
+    var m = location.pathname.match(/^\/gpen\/([^\/]+)(?:\/(?:index\.html)?)?$/i), h = location.hash;
+    if (!m || (h.length > 1 && !/^#f=/.test(h))) return h;   // a "#" view named on a product page wins
+    return "#gpen/" + m[1] + (h.length > 1 ? "?" + h.slice(1) : "");
+  }
+  function addressOf(h) {
+    var p = productFromHash(h), f = p && !isUnlisted(p) && (h.match(/\?(f=[^&]*)/) || [])[1];
+    if (!p || isUnlisted(p)) return "/" + location.search + (h.length > 1 ? h : "");
+    return productPath(p) + location.search + (f ? "#" + f : "");
+  }
+  function setAddress(h, replace) {
+    var a = addressOf(h);
+    try { history[replace ? "replaceState" : "pushState"](replace ? history.state : null, "", a); } catch (e) { location.href = a; }
+  }
+  // Follow an in-page link: change the address, then let the router draw it.
+  function go(h) {
+    if (h.charAt(0) !== "#") h = "#" + h;
+    if (viewHash() === h) return;
+    setAddress(h);
+    setTimeout(onAddress, 0);
+  }
+  function onAddress() { if (viewHash() !== routedHash) { route(true); syncURL(); } }
+  function productPath(p) { return "/" + p.brand + "/" + slugify(p.name) + "/"; }
+  function productHref(p) { return isUnlisted(p) ? productHash(p) : productPath(p); }
   // Renamed products: links shared under the old names still open the right page.
   var SLUG_ALIAS = {
     "510-original-retro": "510-original-retro-collection",
@@ -642,9 +670,9 @@
   };
   // The hash as the router reads it. Links come back from emails and ad tools with
   // a trailing slash, capitals or "?utm_…" added, and should still open the page.
-  function routeHash() { return location.hash.replace(/^#/, "").replace(/\?.*$/, "").replace(/\/+$/, "").toLowerCase(); }
-  function productFromHash() {
-    var h = routeHash();
+  function routeHash(h) { return (h == null ? viewHash() : h).replace(/^#/, "").replace(/\?.*$/, "").replace(/\/+$/, "").toLowerCase(); }
+  function productFromHash(hash) {
+    var h = routeHash(hash);
     if (!h) return null;
     var parts = h.split("/"), brand = parts[0], slug = parts.slice(1).join("/");
     if (own(SLUG_ALIAS, slug)) slug = SLUG_ALIAS[slug];
@@ -655,7 +683,7 @@
   // works even when two history entries also differ by query (a search, a sort, a
   // language switch): the browser then fires popstate but no hashchange.
   var routedHash = null;
-  function markRouted() { routedHash = location.hash; }
+  function markRouted() { routedHash = viewHash(); }
   // Where the reader was on the home list, so Back (browser or "Back to library")
   // returns to that spot instead of the top.
   var homeScroll = null, addScroll = 0;   // addScroll: same, for the older-products list
@@ -680,7 +708,7 @@
     openDetail(p);
     focusView($("#detail"));
     var h = productHash(p);
-    if (location.hash !== h) location.hash = h;
+    if (viewHash() !== h) setAddress(h);
     markRouted();
   }
   // restore: true when the reader is going BACK to the list (not "start over").
@@ -689,7 +717,7 @@
     if (restore === true) restoreHome();
     focusHome();
     // pushState, not location.hash = "", which leaves a bare "#" in the address bar.
-    if (location.hash) { try { history.pushState(null, "", location.pathname + location.search); } catch (e) { location.hash = ""; } }
+    if (viewHash()) setAddress("");
     markRouted();
   }
   function focusHome() { focusView($("#site-h1") && $("#site-h1").parentNode === document.body ? document.body : $("#home")); }
@@ -708,7 +736,13 @@
   }
   // fromHistory: a hashchange (browser Back/Forward) — the only time the home
   // list's remembered scroll position should be put back.
-  function route(fromHistory) { routeView(fromHistory); markRouted(); }
+  function route(fromHistory) {
+    // An older "#gpen/…" link, or a renamed product: show its current address.
+    var p = productFromHash();
+    if (p) setAddress(productHash(p) + (viewHash().match(/\?f=[^&]*/) || [""])[0], true);
+    else if (location.pathname !== "/" && viewHash().length > 1) setAddress(viewHash(), true);
+    routeView(fromHistory); markRouted();
+  }
   function routeView(fromHistory) {
     var parts = routeHash().split("/");
     var mp = $("#materials-page"); if (mp && parts[0] !== "materials") mp.style.display = "none";
@@ -749,8 +783,8 @@
     if (p) { openDetail(p); focusView($("#detail")); return; }
     // A link to a page that doesn't exist (a renamed product, a typo) lands on the
     // product list with a word of explanation, not silently under a bogus URL.
-    if (location.hash.length > 1 && parts[0] !== "") {
-      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    if (viewHash().length > 1 && parts[0] !== "") {
+      setAddress("", true);
       if (booted) toast(tr("Page not found — showing all products"));
       else setTimeout(function () { toast(tr("Page not found — showing all products")); }, 400);
     }
@@ -921,7 +955,7 @@
   }
   function shareView() {
     var qs = buildQuery();
-    copyText(location.origin + location.pathname + (qs ? "?" + qs : ""), tr("View link copied"));
+    copyText(location.origin + "/" + (qs ? "?" + qs : ""), tr("View link copied"));
   }
   function clearFilter(k) {
     // Brand is fixed to G Pen for this portal, never a clearable
@@ -1428,7 +1462,7 @@
   function cardHTML(p, layout, level) {
     return (layout || state.layout) === "list" ? rowHTML(p, level || 3) : gridCardHTML(p, level || 3);
   }
-  function cardLink(p) { return '<a class="card-link" href="' + productHash(p) + '">' + p.name + "</a>"; }
+  function cardLink(p) { return '<a class="card-link" href="' + productHref(p) + '">' + p.name + "</a>"; }
   function gridCardHTML(p, level) {
     var showBrand = state.view === "both";
     return (
@@ -1711,7 +1745,7 @@
     $$(".sf-open", ctx).forEach(function (b) {
       b.addEventListener("click", function () {
         var h = b.getAttribute("data-open");
-        if (h) { location.hash = h; return; }
+        if (h) { go(h); return; }
         var it = _lastSearch && _lastSearch.fileRes && _lastSearch.fileRes.items[+b.getAttribute("data-idx")];
         navToFile(b.getAttribute("data-pid"), b.getAttribute("data-folder"), it && it.file);
       });
@@ -1732,7 +1766,7 @@
     var items = _lastSearch.fileRes && _lastSearch.fileRes.items;
     if (items && items.length) {
       var r = items[0];
-      if (r.openHash) { location.hash = r.openHash; return; }
+      if (r.openHash) { go(r.openHash); return; }
       navToFile(pid(r.product), r.folder, r.file);
     }
   }
@@ -1743,7 +1777,7 @@
     openDetail(p, folder, file);
     focusView($("#detail"));
     var h = productHash(p, folder);
-    if (location.hash !== h) location.hash = h;
+    if (viewHash() !== h) setAddress(h);
     markRouted();
   }
 
@@ -1819,7 +1853,7 @@
   // browsing in Portuguese sends their colleague an English page. buildQuery()
   // already does this for "Share view"; these two paths did not.
   function langQS() { return state.lang !== "en" ? "?lang=" + state.lang : ""; }
-  function catalogShareUrl(c) { return location.origin + location.pathname + langQS() + "#catalog/" + c.slug; }
+  function catalogShareUrl(c) { return location.origin + "/" + langQS() + "#catalog/" + c.slug; }
   function catalogDownload(c) { if (c.file) directDownload(c.file, catalogFileName(c)); else downloadOne(c.url); }
 
   // One card per document family (e.g. "G Pen 2026 Catalog"); its regional
@@ -1941,7 +1975,7 @@
       if (catPushed) { catPushed = false; history.back(); }
       // Keep location.search — dropping it wiped the user's ?q=/?t= filters (and
       // ?lang=) just because they closed a catalog.
-      else { history.replaceState(null, "", location.pathname + location.search); markRouted(); }
+      else { setAddress("", true); markRouted(); }
     }
     // The card that opened it is re-rendered behind the viewer, possibly only once
     // history.back() lands; focusCatalogCard() runs again from route() for that.
@@ -1971,7 +2005,7 @@
   function navCatalog(slug) {
     rememberHome();
     var h = "#catalog/" + slug;
-    if (location.hash !== h) { catPushed = true; location.hash = h; }   // hashchange → route() → openCatalog
+    if (viewHash() !== h) { catPushed = true; go(h); }   // route() → openCatalog
     else openCatalog(slug);
   }
   function openCatalog(slug) {
@@ -1979,7 +2013,7 @@
     if (!c) {
       toast(tr("Catalog not found"));
       // None loaded at all: keep the link, so a reload can still open it.
-      if ((window.PORTAL_CATALOGS || []).length && /^#catalog\//i.test(location.hash)) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+      if ((window.PORTAL_CATALOGS || []).length && /^#catalog\//i.test(location.hash)) setAddress("", true);
       return;
     }
     if (!c.file) { catalogDownload(c); return; }   // not committed yet → Dropbox
@@ -2183,7 +2217,7 @@
     openAdditional(bk);
     focusView($("#additional"));
     var h = "#additional/" + bk;
-    if (location.hash !== h) location.hash = h;
+    if (viewHash() !== h) setAddress(h);
     markRouted();
   }
 
@@ -2881,7 +2915,7 @@
           active = opening ? f : null;
           // Keep the address bar on the plain product link: a page always opens
           // with every folder collapsed, so a folder in the URL would mislead.
-          try { history.replaceState(null, "", location.pathname + location.search + productHash(p)); } catch (e) {}
+          setAddress(productHash(p), true);
           markRouted();
           renderCards();
           // renderCards() rebuilt the grid (closing a panel ABOVE this card shifts it
@@ -2919,7 +2953,7 @@
       // names that already lead with the brand (e.g. "G Pen Logos").
       var typeLine = tr(p.type || p.category || BRANDS[p.brand].name);
       var fullName = p.name.indexOf(BRANDS[p.brand].name) === 0 ? p.name : BRANDS[p.brand].name + " " + p.name;
-      setTitle(fullName);
+      setTitle(productTitle(p, fullName));
 
       // Videos = every video file in the folders plus the hand-listed how-tos
       // (counting only the how-tos read "2 videos" on a page with 46).
@@ -3040,7 +3074,7 @@
       });
       $("#dl-all").addEventListener("click", function () { downloadAll(p); });
       $("#copy-link").addEventListener("click", function () {
-        var url = location.origin + location.pathname + langQS() + productHash(p);
+        var url = location.origin + (isUnlisted(p) ? "/" + langQS() + productHash(p) : productPath(p) + langQS());
         copyText(url, tr("Link copied"));
       });
       var copyDesc = $("#copy-desc");
@@ -4214,7 +4248,7 @@
       if (!u || u === "#") { toast(tr("No link yet")); return; }
       // Same-origin items (product covers, packaging) carry a relative path —
       // "assets/img/…" is useless pasted into an email. Hand over a full URL.
-      try { u = /dropbox\.com/.test(u) ? dropboxViewUrl(u) : new URL(u, location.href).href; } catch (e) {}
+      try { u = /dropbox\.com/.test(u) ? dropboxViewUrl(u) : new URL(u, document.baseURI).href; } catch (e) {}
       copyText(u, tr("Link copied"));
     });
     $("#lb-dl").addEventListener("click", function () { var it = lbCurrent(); if (it.file) directDownload(it.file, it.name); else downloadOne(it.url); });
@@ -4304,9 +4338,16 @@
     }
     // restore filters from the URL (shareable views), then route to product/home
     parseURL();
-    function fromHistory() { if (location.hash !== routedHash) { route(true); syncURL(); } }
-    window.addEventListener("hashchange", fromHistory);
-    window.addEventListener("popstate", function () { setTimeout(fromHistory, 0); });
+    window.addEventListener("hashchange", onAddress);
+    window.addEventListener("popstate", function () { setTimeout(onAddress, 0); });
+    // Links to the home page's own views ("#materials") work from a product's address
+    // without reloading the page.
+    document.addEventListener("click", function (e) {
+      var a = plainClick(e) && e.target.closest && e.target.closest('a[href^="#"]'), h = a && a.getAttribute("href");
+      if (!h || h.length < 2 || a.target) return;
+      e.preventDefault();
+      go(h);
+    });
     // The router restores the home list's place itself; the browser's own
     // restore lands before the list is rendered and scrolls to the wrong spot.
     try { history.scrollRestoration = "manual"; } catch (e) {}
@@ -4343,6 +4384,8 @@
   // name, page name), so the site name steps aside there instead of leaving two
   // top-level headings — or, as before, a site-name <h1> over a product-name <h2>.
   function siteH1(onHome) { var h = $("#site-h1"); if (h) h.hidden = !onHome; }
+  // English only: the same words the page's own <title> carries (build-static.mjs).
+  function productTitle(p, name) { return state.lang === "en" && !p.isLogo ? name + " Product Photos & Assets" : name; }
   function setTitle(t) { document.title = t ? t + " — G Pen Brand Assets Portal" : DEFAULT_TITLE; }
 
   document.addEventListener("DOMContentLoaded", init);

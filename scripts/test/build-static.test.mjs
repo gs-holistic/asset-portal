@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import { buildIndex, buildLlms, buildSitemap, highlightsOf, loadData, run, slugify } from "../build-static.mjs";
+import { buildIndex, buildLlms, buildSitemap, pageTitle, highlightsOf, loadData, run, slugify } from "../build-static.mjs";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const SCRIPT = join(REPO, "scripts/build-static.mjs");
@@ -36,14 +36,14 @@ const warnings = (log) => log.filter((l) => l.startsWith("::warning::"));
 test("a good run writes all four files and no leftovers", () => {
   const s = sandbox();
   assert.deepEqual(warnings(build(s)), []);
-  assert.deepEqual(s.files(), ["catalogs", "index.html", "llms-full.txt", "llms.txt", "sitemap.xml"]);
+  assert.deepEqual(s.files(), ["catalogs", "gpen", "index.html", "llms-full.txt", "llms.txt", "sitemap.xml"]);
 });
 
 test("every current product is listed, with links the app's router resolves", () => {
   const s = sandbox(); build(s);
   const { current } = loadData(REPO);
   for (const f of ["llms.txt", "llms-full.txt", "index.html"])
-    for (const p of current) assert.ok(s.read(f).includes(`#gpen/${slugify(p.name)}`), `${f}: ${p.name}`);
+    for (const p of current) assert.ok(s.read(f).includes(`/gpen/${slugify(p.name)}/`), `${f}: ${p.name}`);
   assert.ok(s.read("index.html").includes(`id="count-badge">${current.length} products<`));
 });
 
@@ -153,4 +153,40 @@ test("the command always exits 0 and never writes into the source", () => {
     assert.equal(r.status, 0);
     assert.match(r.stdout, /::warning::/);
   }
+});
+
+test("every listed product gets its own page, and the sitemap names exactly those", () => {
+  const s = sandbox(); build(s);
+  const { pages, w } = loadData(REPO);
+  assert.equal(pages.length, w.PORTAL_PRODUCTS.filter((p) => !p.unlisted).length);
+  const seen = new Set();
+  for (const p of pages) {
+    const url = `https://assets.gpen.com/gpen/${slugify(p.name)}/`, h = s.read(`gpen/${slugify(p.name)}/index.html`);
+    assert.equal(h.split('rel="canonical"').length, 2);
+    assert.ok(h.includes(`<link rel="canonical" href="${url}" />`) && h.includes(`property="og:url" content="${url}"`), url);
+    assert.ok(h.includes('<base href="/" />') && h.includes('<div id="home" style="display:none;">'));
+    assert.equal((h.match(/<h1(?![^>]*hidden)/g) || []).length, 1, "one visible h1");
+    for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]);
+    const title = /<title>([^<]*)/.exec(h)[1], d = /name="description" content="([^"]*)/.exec(h)[1];
+    assert.ok(!seen.has(title) && !seen.has(d), "unique title and description"); seen.add(title).add(d);
+    assert.ok(d.length <= 180 && /product photos|logo files/.test(d), `${d.length}: ${d}`);
+    assert.doesNotMatch(h.slice(h.indexOf('id="detail"'), h.indexOf('id="styleguide"')), /MSRP|dropbox|warranty|\$\d/i);
+    assert.ok(s.read("sitemap.xml").includes(`<loc>${url}</loc>`));
+  }
+  assert.equal(s.read("sitemap.xml").split("<loc>").length - 1, pages.length + 1);
+});
+
+test("the page title is the one app.js sets", () => {
+  const app = original("assets/js/app.js");
+  assert.ok(app.includes('name + " Product Photos & Assets"') && app.includes('t + " — G Pen Brand Assets Portal"'));
+  assert.equal(pageTitle({ name: "Dash II" }), "G Pen Dash II Product Photos & Assets — G Pen Brand Assets Portal");
+  assert.equal(pageTitle({ name: "G Pen Logos", isLogo: true }), "G Pen Logos — G Pen Brand Assets Portal");
+});
+
+test("an index.html the pages cannot be made from: no product pages, and no sitemap entries for them", () => {
+  const s = sandbox();
+  writeFileSync(join(s.site, "index.html"), original("index.html").replace('<div id="home">', '<div id="home" data-x>'));
+  build(s);
+  assert.ok(!s.files().includes("gpen"));
+  assert.equal(s.read("sitemap.xml").split("<loc>").length, 2);
 });
