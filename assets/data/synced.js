@@ -8737,6 +8737,53 @@ window.PORTAL_SYNCED = {
           "thumbS": "assets/synced/hydout/d129fc435f91d398efe8795329cce2e907f44bb5fc9051b3c9cc405f961c162f-s.jpg",
           "file": null
         }
+      ],
+      "Khalifa Kush / In Store Marketing Materials": [
+        {
+          "name": "4.25x6_KKHydout_table-tent2_2026",
+          "type": "pdf",
+          "format": "PDF",
+          "url": "https://www.dropbox.com/scl/fi/48ko0tshaezs5kgunqnj4/4.25x6_KKHydout_table-tent2_2026.pdf?rlkey=loszvsvpgy47esme0vf9hu1ut&dl=0",
+          "thumb": "assets/synced/hydout/3d6fc55f8575e5bc5dc023229b83fb39043fa8774c4f360c187ce342603c1e54.jpg",
+          "thumbS": "assets/synced/hydout/3d6fc55f8575e5bc5dc023229b83fb39043fa8774c4f360c187ce342603c1e54-s.jpg",
+          "file": null
+        },
+        {
+          "name": "KK-Hydout-Table-Tent_Store-MockUp",
+          "type": "image",
+          "format": "JPG",
+          "url": "https://www.dropbox.com/scl/fi/v8d3oswsdbyhtvjc5dziw/KK-Hydout-Table-Tent_Store-MockUp.jpg?rlkey=ro6nrh6ww6f0hhuj6rm58encg&dl=0",
+          "thumb": "assets/synced/hydout/f6ba44880ecdf2ba35015d363db5ce7f8e31a5326694c435d3f4635e48452952.jpg",
+          "thumbS": "assets/synced/hydout/f6ba44880ecdf2ba35015d363db5ce7f8e31a5326694c435d3f4635e48452952-s.jpg",
+          "file": null
+        },
+        {
+          "name": "KK-Stundenglass-Table-Tent_Store-MockUp",
+          "type": "image",
+          "format": "JPG",
+          "url": "https://www.dropbox.com/scl/fi/kbzwwam4nkq7k1zdw35ur/KK-Stundenglass-Table-Tent_Store-MockUp.jpg?rlkey=2y3rbc5przfg0b4mxgzkn2rw9&dl=0",
+          "thumb": "assets/synced/hydout/8e0bc6bac085ea3bcd42103a396ab2bd4ea614c1c466559ce2dc7d787b8f38c6.jpg",
+          "thumbS": "assets/synced/hydout/8e0bc6bac085ea3bcd42103a396ab2bd4ea614c1c466559ce2dc7d787b8f38c6-s.jpg",
+          "file": null
+        },
+        {
+          "name": "KK-Table-Tent-MockUp",
+          "type": "image",
+          "format": "JPG",
+          "url": "https://www.dropbox.com/scl/fi/jm5khdbqzcwxhdwxb8vit/KK-Table-Tent-MockUp.jpg?rlkey=92cps2oyp66xdssfnq3mkh8sj&dl=0",
+          "thumb": "assets/synced/hydout/8ff2dea5cd2a2c9f049c902be671ad561d30bdd790bac20b92c409f515738435.jpg",
+          "thumbS": "assets/synced/hydout/8ff2dea5cd2a2c9f049c902be671ad561d30bdd790bac20b92c409f515738435-s.jpg",
+          "file": null
+        },
+        {
+          "name": "KK-Table-Tent-MockUp",
+          "type": "image",
+          "format": "PNG",
+          "url": "https://www.dropbox.com/scl/fi/wv06vd12l4wtyrafqbgkc/KK-Table-Tent-MockUp.png?rlkey=zbm8ogq201j78mkpijin2mebw&dl=0",
+          "thumb": "assets/synced/hydout/c0a611c0f006263e6058d265c4ce930fb651a105ee901ebc4af7e9792179fb2e.jpg",
+          "thumbS": "assets/synced/hydout/c0a611c0f006263e6058d265c4ce930fb651a105ee901ebc4af7e9792179fb2e-s.jpg",
+          "file": null
+        }
       ]
     },
     "dropbox": "https://www.dropbox.com/scl/fo/n9ddtzpx0x057qsdmfwoy/AHXmj-4gwaME5kQLZSmcBgw?rlkey=jy88uxm10tctjt6759gw015r4&st=frr8irpc&dl=1",
@@ -8753,12 +8800,13 @@ window.PORTAL_SYNCED = {
       "Khalifa Kush / Product Photos": "https://www.dropbox.com/scl/fo/uiarml9pjir4hx8oene14/AJyqpUGNNEscK27guARv7JM?rlkey=5k8wexx3i4ex8dvpd1nt0fdaj&dl=1",
       "Khalifa Kush / Lifestyle Photos": "https://www.dropbox.com/scl/fo/qmyx5plx4f54a75f61fxx/AHCHSjnLyyCFqpVWB9l2R0Q?rlkey=drlanbzcsidf1vjvr17h1rex8&dl=1",
       "Khalifa Kush / Packaging": "https://www.dropbox.com/scl/fo/rrc0sfnve71ejuw3n4z4s/AGFQI0dJUO0IoWJe7RQvSQk?rlkey=1zvn53bsvlw4yu1253cr8uh0n&dl=1",
-      "Khalifa Kush / Documents": "https://www.dropbox.com/scl/fo/hhosayhh06kcz8cik32y0/AGM_HXKYAe-AxQL1MYvnSaM?rlkey=xk407j12d3pgng5lmrlw9tjv2&dl=1"
+      "Khalifa Kush / Documents": "https://www.dropbox.com/scl/fo/hhosayhh06kcz8cik32y0/AGM_HXKYAe-AxQL1MYvnSaM?rlkey=xk407j12d3pgng5lmrlw9tjv2&dl=1",
+      "Khalifa Kush / In Store Marketing Materials": "https://www.dropbox.com/scl/fo/jtvee56t10kuuejsn308o/AMeDxPVVdrDtLkb0MElmHvI?rlkey=m4dp9eta5qlvm4kg6ctpzc23j&dl=1"
     },
     "variantLinks": {
       "Khalifa Kush": "https://www.dropbox.com/scl/fo/xjb8alyzdwcwaj5zlg70z/AMilOjftPQdZTSlkVnkalLQ?rlkey=m3w8qfyb6z36nb4un2w88wyo7&dl=1"
     },
-    "updated": "2026-11-21"
+    "updated": "2026-12-30"
   },
   "Hydout Retro Collection": {
     "folders": {
